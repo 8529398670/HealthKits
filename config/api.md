@@ -4934,7 +4934,7 @@ Which of the kits you can change each item belongs in, or a new kit to make for 
 
 Get an item's picture
 
-The picture of a product, fetched from Amazon's or Walmart's image host, which so never sees who is looking. 404 when there is none. Counts against server.rate_limit_upload_max.
+The picture of a product, fetched from the image host of Amazon, Walmart, Target or Costco, which so never sees who is looking. 404 when there is none. Counts against server.rate_limit_upload_max.
 
 |  |  |
 |---|---|
@@ -4981,7 +4981,7 @@ Add up to 200 items at once, as one import that can be undone in one step. Leave
 | `items` | array of object | yes |  |  |
 | `items[].asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `items[].category` | string | no | at most 60 characters |  |
-| `items[].image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
+| `items[].image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart, GUEST_<36 characters> at Target, costco_<36 characters> for Costco. Empty: looked up by asin. |
 | `items[].lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
 | `items[].lots` | array of object | no |  | What is there now. Two boxes with different dates are two lots. |
 | `items[].lots[].expires_on` | string or null | no |  | The date printed on it, good through that day. null when it has none, or it is not known yet. |
@@ -5084,7 +5084,7 @@ Runs POST /api/kits/{kit_id}/items/{item_id} once per item: items holds each one
 | `items[].asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `items[].category` | string | no | at most 60 characters |  |
 | `items[].expect_rev` | integer or null | no |  | The rev you last saw. An item edited since is refused with 409. |
-| `items[].image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
+| `items[].image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart, GUEST_<36 characters> at Target, costco_<36 characters> for Costco. Empty: looked up by asin. |
 | `items[].item_id` | string | yes |  | The item's id, in that kit. |
 | `items[].kit_id` | string | yes |  | The kit's id. |
 | `items[].lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
@@ -5103,7 +5103,7 @@ Runs POST /api/kits/{kit_id}/items/{item_id} once per item: items holds each one
 | `shared.asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `shared.category` | string | no | at most 60 characters |  |
 | `shared.expect_rev` | integer or null | no |  | The rev you last saw. An item edited since is refused with 409. |
-| `shared.image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
+| `shared.image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart, GUEST_<36 characters> at Target, costco_<36 characters> for Costco. Empty: looked up by asin. |
 | `shared.lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
 | `shared.manual_rate` | [`UseRate`](#userate) or null | no |  | How fast it is used. null: learned from what was used. |
 | `shared.name` | string | no | 1 to 160 characters |  |
@@ -5380,7 +5380,7 @@ Add an item to a kit, with what is there now. Leave expires_on null rather than 
 | `asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `category` | string | no | at most 60 characters |  |
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
-| `image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
+| `image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart, GUEST_<36 characters> at Target, costco_<36 characters> for Costco. Empty: looked up by asin. |
 | `lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
 | `lots` | array of object | no |  | What is there now. Two boxes with different dates are two lots. |
 | `lots[].expires_on` | string or null | no |  | The date printed on it, good through that day. null when it has none, or it is not known yet. |
@@ -5461,7 +5461,7 @@ Change what an item is, when to reorder it or where to buy it. What is left out 
 | `category` | string | no | at most 60 characters |  |
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
 | `expect_rev` | integer or null | no |  | The rev you last saw. An item edited since is refused with 409. |
-| `image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
+| `image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart, GUEST_<36 characters> at Target, costco_<36 characters> for Costco. Empty: looked up by asin. |
 | `lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
 | `manual_rate` | [`UseRate`](#userate) or null | no |  | How fast it is used. null: learned from what was used. |
 | `name` | string | no | 1 to 160 characters |  |

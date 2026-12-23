@@ -121,6 +121,47 @@ const KitUI = {
 		bootstrap.Modal.getOrCreateInstance( element ).show();
 	},
 
+	// Each store's own search page, which the words go on the end of.
+	stores: [
+		[ "Amazon" , "https://www.amazon.com/s?k=" ],
+		[ "Walmart" , "https://www.walmart.com/search?q=" ],
+		[ "Target" , "https://www.target.com/s?searchTerm=" ],
+		[ "Costco" , "https://www.costco.com/s?keyword=" ],
+		[ "CVS" , "https://www.cvs.com/search?searchTerm=" ],
+		[ "Walgreens" , "https://www.walgreens.com/search/results.jsp?Ntt=" ],
+	],
+
+	// What to search for: a store's name for a product runs on after its first
+	// comma or dash with sizes and claims another store does not use.
+	searchWords( name ) {
+		const first = String( name ).split( /,\s|\s[-\u2013\u2014|]\s|\s?[([]/ , 1 )[ 0 ].trim();
+		return ( first.length >= 4 ? first : String( name ) ).trim().split( /\s+/ ).slice( 0 , 8 ).join( " " );
+	},
+
+	findButton( item ) {
+		const button = this.button( "items.find_button" , () => this.findInStores( item ) );
+		button.removeAttribute( "data-write" );
+		return button;
+	},
+
+	// Links that search each store for an item. The browser opens them: nothing
+	// is asked of a store from here.
+	findInStores( item ) {
+		const input = Dom.get( "find-words" );
+		const draw = () => {
+			const words = input.value.trim();
+			Dom.swap( Dom.get( "find-stores" ) , ...( words === "" ? [] : this.stores.map( ( [ name , address ] ) => Dom.el( "a" , {
+				class: "btn btn-outline-secondary" , text: name ,
+				attrs: { href: address + encodeURIComponent( words ) , target: "_blank" , rel: "noopener noreferrer" },
+			} ) ) ) );
+		};
+		Dom.text( Dom.get( "find-modal-title" ) , this.say( "items.find_heading" , { name: item.name } ) );
+		input.value = this.searchWords( item.name );
+		input.oninput = draw;
+		draw();
+		bootstrap.Modal.getOrCreateInstance( Dom.get( "find-modal" ) ).show();
+	},
+
 	stockCell( item ) {
 		const text = item.target_qty > 0
 			? this.say( "items.stock" , { have: this.number( item.usable_qty ) , target: this.number( item.target_qty ) , unit: item.unit } )
@@ -186,6 +227,7 @@ const KitUI = {
 	actionsCell( item , refresh ) {
 		if ( !this.mayEdit( item ) ) {
 			return this.cell( [ Dom.rowActions( item.name , [
+				this.findButton( item ),
 				this.historyButton( item ),
 				this.viewOnly() ? null : this.button( "items.copy_button" , () => this.copy( item , refresh ) ),
 			] ) ] );
@@ -205,6 +247,7 @@ const KitUI = {
 			this.button( "items.edit_button" , () => this.edit( item , refresh ) ),
 			this.button( "items.move_button" , () => this.move( item , refresh ) ),
 			this.button( "items.copy_button" , () => this.copy( item , refresh ) ),
+			this.findButton( item ),
 			this.historyButton( item ),
 			this.button( "items.remove_button" , () => this.remove( item , refresh ) , "danger" ),
 		] ) ) ] );

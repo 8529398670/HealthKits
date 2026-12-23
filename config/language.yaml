@@ -833,6 +833,10 @@ items:
   copy_none: "There is no other kit to copy it to."
   copy_stock: "Copy the quantities and dates too"
   picture_label: "Show a larger picture of {name}"
+  find_button: "Find in stores"
+  find_heading: "Find {name}"
+  find_label: "Search for"
+  find_help: "Each button opens that store's search in a new tab. Fewer words find more."
   history_button: "History"
   remove_button: "Remove"
   add_button: "Add item"
@@ -987,12 +991,12 @@ reorder:
   ordered: "{qty}, {date}"
 
 import:
-  description: "Bring in a list from Amazon, Walmart, a spreadsheet or plain text. You check every row before anything is saved."
+  description: "Bring in a list from Amazon, Walmart, Target, Costco, a spreadsheet or plain text. You check every row before anything is saved."
   source_heading: "Your list"
   text_label: "Paste a list, or an Amazon or Walmart link"
   text_help: "One item on each line, such as: 2 x gauze pads, exp 05/2027. Or the link to a public Amazon or Walmart list."
   file_label: "Or choose a file"
-  file_help: "CSV, Excel, a saved Amazon or Walmart page, Amazon's order history, or a kit exported from here. You can also drop it anywhere on this screen."
+  file_help: "CSV, Excel, a saved Amazon, Walmart, Target or Costco page, Amazon's order history, or a kit exported from here. You can also drop it anywhere on this screen. To save a store page, scroll to the end of your list, cart or orders first, then save it as Webpage, Complete."
   read_button: "Read list"
   reading: "Reading page {page} of the list."
   review_heading: "Check it"
@@ -1060,6 +1064,7 @@ import:
   partial: "The store stopped after page {page}, so this may not be the whole list."
   # {count} items came, of {total} on the list.
   partial_count: "Walmart gave the first {count} of {total} items. For the rest, open the list in your browser, scroll to the end, save the page, and choose that file here."
+  save_page: "Target and Costco do not show a list to this app. Open it in your browser, scroll to the end, save the page as Webpage, Complete, and choose that file here."
   unreadable: "That file could not be read."
   old_excel: "That is an old Excel file. Save it as .xlsx or CSV first."
   too_large: "That file is too large."

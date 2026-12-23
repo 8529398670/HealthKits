@@ -37,9 +37,10 @@ const Reorder = {
 			] ),
 			KitUI.cell( [ Dom.rowActions( item.name , [
 				this.store( item ),
+				KitUI.findButton( item ),
 				edit ? KitUI.button( "items.order_button" , () => KitUI.askOrder( item , refresh ) ) : null,
 				edit ? KitUI.button( "items.restock_button" , () => KitUI.restock( item , refresh ) ) : null,
-			] , 3 ) ] ),
+			] , 4 ) ] ),
 		] } ) );
 	},
 

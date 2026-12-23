@@ -11114,8 +11114,8 @@
                           ]
                         },
                         "image": {
-                          "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
-                          "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+                          "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart, GUEST_<36 characters> at Target, costco_<36 characters> for Costco. Empty: looked up by asin.",
+                          "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp)|(GUEST|costco)_[0-9a-f-]{36})?$",
                           "type": "string"
                         },
                         "item_id": {
@@ -11239,8 +11239,8 @@
                         ]
                       },
                       "image": {
-                        "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
-                        "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+                        "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart, GUEST_<36 characters> at Target, costco_<36 characters> for Costco. Empty: looked up by asin.",
+                        "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp)|(GUEST|costco)_[0-9a-f-]{36})?$",
                         "type": "string"
                       },
                       "lead_days": {
@@ -13838,7 +13838,7 @@
     },
     "/api/item-picture": {
       "get": {
-        "description": "The picture of a product, fetched from Amazon's or Walmart's image host, which so never sees who is looking. 404 when there is none. Counts against server.rate_limit_upload_max.",
+        "description": "The picture of a product, fetched from the image host of Amazon, Walmart, Target or Costco, which so never sees who is looking. 404 when there is none. Counts against server.rate_limit_upload_max.",
         "operationId": "get_api_item_picture",
         "parameters": [
           {
@@ -13846,7 +13846,7 @@
             "in": "query",
             "name": "image",
             "schema": {
-              "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+              "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp)|(GUEST|costco)_[0-9a-f-]{36})?$",
               "type": "string"
             }
           },
@@ -16482,8 +16482,8 @@
                           "type": "string"
                         },
                         "image": {
-                          "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
-                          "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+                          "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart, GUEST_<36 characters> at Target, costco_<36 characters> for Costco. Empty: looked up by asin.",
+                          "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp)|(GUEST|costco)_[0-9a-f-]{36})?$",
                           "type": "string"
                         },
                         "lead_days": {
@@ -16801,8 +16801,8 @@
                     "type": "string"
                   },
                   "image": {
-                    "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
-                    "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+                    "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart, GUEST_<36 characters> at Target, costco_<36 characters> for Costco. Empty: looked up by asin.",
+                    "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp)|(GUEST|costco)_[0-9a-f-]{36})?$",
                     "type": "string"
                   },
                   "lead_days": {
@@ -17139,8 +17139,8 @@
                     ]
                   },
                   "image": {
-                    "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
-                    "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+                    "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart, GUEST_<36 characters> at Target, costco_<36 characters> for Costco. Empty: looked up by asin.",
+                    "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp)|(GUEST|costco)_[0-9a-f-]{36})?$",
                     "type": "string"
                   },
                   "lead_days": {

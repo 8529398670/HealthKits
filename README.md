@@ -26,10 +26,12 @@ For plain `http://localhost`, set `server.secure_cookies` to `false` in
   there are two uses at least 14 days apart, or typed in by hand.
 - **Reorder** lists what to buy across all kits: at or below the reorder level,
   about to run out, or about to expire. The app never buys anything.
-- **Import** reads CSV, Excel, pasted text, saved Amazon and Walmart pages, Amazon's
+- **Find in stores** opens a search for an item at Amazon, Walmart, Target, Costco,
+  CVS or Walgreens. The app itself asks the stores nothing and shows no prices.
+- **Import** reads CSV, Excel, pasted text, saved Amazon, Walmart, Target and Costco pages, Amazon's
   order history, public Amazon and Walmart list links, and this app's own export. Files are read
   in the browser. The item names are sent to be sorted; the rest only for the rows you keep. An import can be undone.
-- **Pictures** of items from Amazon and Walmart show in the rows; press one to see it larger.
+- **Pictures** of items from Amazon, Walmart, Target and Costco show in the rows; press one to see it larger.
   The server fetches them from the store's image host, by the picture a list or
   saved page shows, or by Amazon's product number, for which Amazon does not always have one.
 - **Sorting** puts each imported row in the kit it fits, or suggests a new kit for
@@ -40,14 +42,15 @@ For plain `http://localhost`, set `server.secure_cookies` to `false` in
   a calendar app. Anyone who has the address can read the item names.
 
 A store may refuse to show a list to a server, and Walmart gives one only the first 20 items. The app says so and does not work
-around it: save the page from a browser and import that file instead.
+around it: save the page from a browser and import that file instead. Target and Costco
+lists always come that way (saved as Webpage, Complete): neither shows one without a sign-in. Costco warehouse receipts, which link to no product, are not read.
 
 ## Where things are
 
 | Path | What |
 |---|---|
 | `app/kits/stock.py` | The stock rules: status, use rate, run-out date, what to buy |
-| `app/kits/stores.py` | Fetches public Amazon and Walmart lists and product pictures, and nothing else |
+| `app/kits/stores.py` | Fetches public Amazon and Walmart lists, and product pictures from all four stores, and nothing else |
 | `app/kits/sorting.py` | Which kit an imported item belongs in |
 | `app/kits/calendar.py` | The calendar feed |
 | `app/models/kits.py` | Kits and their items |

@@ -105,10 +105,24 @@ class SortRoutesTest( RoutesTestCase ):
 			fetch.assert_called_once_with( "71K8Q+pPgWL" , "" , "small" )
 			walmart = "a6677b10-74a6-44b7-8c2b-7d7f8a968ab7.4d0965d638b32a671be86c9e57ae105c.jpeg"
 			self.assertEqual( client.get( "/api/item-picture" , params={ "image": walmart , "size": "large" } ).status_code , 200 )
-			for bad in ( { "image": "../../etc/passwd" } , { "asin": "a/b" } , { "asin": "B000000001" , "size": "9999" } ):
+			for image in ( "GUEST_c4f4444f-1981-412c-9b13-8174bdc1d850" , "costco_a82c1041-8217-4600-aca4-18cbae712abd" ):
+				self.assertEqual( client.get( "/api/item-picture" , params={ "image": image } ).status_code , 200 , image )
+			for bad in ( { "image": "../../etc/passwd" } , { "image": "GUEST_../../x" } , { "asin": "a/b" } , { "asin": "B000000001" , "size": "9999" } ):
 				self.assertEqual( client.get( "/api/item-picture" , params=bad ).status_code , 400 , bad )
 			self.assertEqual( client.get( "/api/item-picture" ).status_code , 404 )
-			self.assertEqual( fetch.call_count , 2 )
+			self.assertEqual( fetch.call_count , 4 )
+
+	def test_where_pictures_come_from( self ) -> None:
+		for image , start in (
+			( "71K8Q+pPgWL" , "https://m.media-amazon.com/images/I/71K8Q%2BpPgWL" ) ,
+			( "a6677b10-74a6-44b7-8c2b-7d7f8a968ab7.4d0965d638b32a671be86c9e57ae105c.jpeg" , "https://i5.walmartimages.com/asr/a6677b10" ) ,
+			( "GUEST_c4f4444f-1981-412c-9b13-8174bdc1d850" , "https://target.scene7.com/is/image/Target/GUEST_c4f4444f-1981-412c-9b13-8174bdc1d850?wid=160&" ) ,
+			( "costco_a82c1041-8217-4600-aca4-18cbae712abd" , "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:a82c1041-8217-4600-aca4-18cbae712abd/as/" ) ,
+		):
+			with mock.patch.object( stores._PICTURE_OPENER , "open" , side_effect=OSError ) as opened , self.assertRaises( stores.StoreError ):
+				stores.fetch_picture( image , "" , "small" )
+			address = opened.call_args.args[ 0 ].full_url
+			self.assertTrue( address.startswith( start ) , address )
 
 	def test_only_the_stores( self ) -> None:
 		for address in ( "https://www.walmart.com/lists/shared/WL/x" , "https://www.amazon.com/hz/wishlist/ls/X" ):

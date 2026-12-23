@@ -27,8 +27,9 @@ Level = Annotated[ float , Meta( ge=0 , le=100000 , extra={ "error": "bad_quanti
 ItemName = Annotated[ str , Meta( min_length=1 , max_length=160 , extra={ "error": "bad_item_name" } ) ]
 KitName = Annotated[ str , Meta( min_length=1 , max_length=kits.NAME_MAX , extra={ "error": "bad_kit_name" } ) ]
 # The store's own id for a picture, not an address: 71K8Q+pPgWL at Amazon, a
-# longer one ending in the kind of file at Walmart (app/kits/stores.py).
-IMAGE_PATTERN = r"^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\.[0-9a-f]{32}\.(jpeg|jpg|png|webp))?$"
+# longer one ending in the kind of file at Walmart, GUEST_ and an id at Target,
+# costco_ and an id for Costco (app/kits/stores.py).
+IMAGE_PATTERN = r"^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\.[0-9a-f]{32}\.(jpeg|jpg|png|webp)|(GUEST|costco)_[0-9a-f-]{36})?$"
 Access = Literal[ "owner" , "edit" , "view" ]
 Status = Literal[ "expired" , "out" , "low" , "expiring" , "on_order" , "date_missing" , "expiring_later" , "ok" ]
 
@@ -59,7 +60,7 @@ class ItemFields( RequestType ):
 	manual_rate: Annotated[ Rate | None , Meta( description="How fast it is used. null: learned from what was used." ) ] | UnsetType = UNSET
 	url: Annotated[ str , Meta( max_length=2000 , pattern=r"^(https?://\S+)?$" , description="Where to buy it again." , extra={ "error": "bad_url" } ) ] | UnsetType = UNSET
 	asin: Annotated[ str , Meta( max_length=20 , pattern=r"^[A-Za-z0-9]*$" , description="Its Amazon product number." ) ] | UnsetType = UNSET
-	image: Annotated[ str , Meta( pattern=IMAGE_PATTERN , description="The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin." ) ] | UnsetType = UNSET
+	image: Annotated[ str , Meta( pattern=IMAGE_PATTERN , description="The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart, GUEST_<36 characters> at Target, costco_<36 characters> for Costco. Empty: looked up by asin." ) ] | UnsetType = UNSET
 	price: Annotated[ Annotated[ float , Meta( ge=0 , le=1000000 ) ] | None , Meta( description="What one pack cost." ) ] | UnsetType = UNSET
 	shelf_months: Annotated[ Annotated[ int , Meta( ge=1 , le=600 ) ] | None , Meta( description="How long one usually keeps, in months. Only a hint beside the date field." ) ] | UnsetType = UNSET
 

@@ -161,7 +161,7 @@ class ItemPicture( RequestType ):
 @route(
 	"GET /api/item-picture" , summary="Get an item's picture" , tag=TAG , errors=( 404 , 409 ) , reply_type="image/*" ,
 	reply_description="The picture, a JPEG or PNG" ,
-	description="The picture of a product, fetched from Amazon's or Walmart's image host, which so never sees who is looking. 404 when there is none. "
+	description="The picture of a product, fetched from the image host of Amazon, Walmart, Target or Costco, which so never sees who is looking. 404 when there is none. "
 	"Counts against server.rate_limit_upload_max." ,
 	mcp_http="it answers with the bytes of a picture, for the rows on the screen" ,
 )

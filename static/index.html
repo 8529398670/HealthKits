@@ -1736,6 +1736,24 @@
 		</div>
 	</div>
 
+	<!-- Where to look for an item: see KitUI.findInStores. -->
+	<div id="find-modal" class="modal fade" tabindex="-1" aria-labelledby="find-modal-title" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2 id="find-modal-title" class="modal-title fs-6 text-break"></h2>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-attr="aria-label:nav.close"></button>
+				</div>
+				<div class="modal-body">
+					<label for="find-words" class="form-label" data-i18n="items.find_label"></label>
+					<input id="find-words" type="text" class="form-control" maxlength="160" autocomplete="off" aria-describedby="find-help" />
+					<div id="find-help" class="form-text mb-3" data-i18n="items.find_help"></div>
+					<div id="find-stores" class="d-grid gap-2"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+
 	<!-- A kit on paper: all that prints while one is open (kit.js, style.css). -->
 	<div id="kit-print" hidden></div>
 

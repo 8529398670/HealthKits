@@ -63,6 +63,11 @@ AMAZON_PICTURES = "https://m.media-amazon.com"
 WALMART_PICTURES = "https://i5.walmartimages.com"
 # How Walmart names a picture, where Amazon has a short id.
 WALMART_PICTURE = re.compile( r"[0-9a-f-]{36}\.[0-9a-f]{32}\.(jpeg|jpg|png|webp)" )
+TARGET_PICTURES = "https://target.scene7.com"
+TARGET_PICTURE = re.compile( r"GUEST_[0-9a-f-]{36}" )
+COSTCO_PICTURES = "https://gdx-assets.costco.com"
+# Costco's id is only a number, so the app puts the store's name before it.
+COSTCO_PICTURE = re.compile( r"costco_([0-9a-f-]{36})" )
 PICTURE_SIZES = { "small": 160 , "large": 1000 }
 PICTURE_MAX_BYTES = 3 * 1024 * 1024
 # How each kind of picture starts. The type sent on is the one its bytes show.
@@ -213,6 +218,10 @@ def fetch_picture( image: str , asin: str , size: str ) -> tuple[ bytes , str ]:
 	width = PICTURE_SIZES[ size ]
 	if WALMART_PICTURE.fullmatch( image ):
 		address = f"{WALMART_PICTURES}/asr/{image}?odnHeight={width}&odnWidth={width}&odnBg=FFFFFF"
+	elif TARGET_PICTURE.fullmatch( image ):
+		address = f"{TARGET_PICTURES}/is/image/Target/{image}?wid={width}&hei={width}&fmt=jpeg&qlt=80"
+	elif costco := COSTCO_PICTURE.fullmatch( image ):
+		address = f"{COSTCO_PICTURES}/adobe/assets/urn:aaid:aem:{costco[ 1 ]}/as/picture.jpg?width={width}&height={width}&fit=contain"
 	elif image:
 		address = f"{AMAZON_PICTURES}/images/I/{urllib.parse.quote( image , safe='' )}._AC_SL{width}_.jpg"
 	else:

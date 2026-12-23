@@ -106,6 +106,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`kits_list`](#kits_list) | [`GET /api/kits`](api.md#get-apikits) | any key | List kits |
 | [`kits_mark_checked`](#kits_mark_checked) | [`POST /api/kits/{kit_id}/checked`](api.md#post-apikitskit_idchecked) | any key | Mark a kit checked |
 | [`kits_overview`](#kits_overview) | [`GET /api/overview`](api.md#get-apioverview) | any key | Count what needs doing |
+| [`kits_reorder_list`](#kits_reorder_list) | [`GET /api/reorder`](api.md#get-apireorder) | any key | List what to buy |
 | [`kits_restore`](#kits_restore) | [`POST /api/kits/{kit_id}/restore`](api.md#post-apikitskit_idrestore) | any key | Restore a deleted kit |
 | [`kits_restore_bulk`](#kits_restore_bulk) | [`POST /api/bulk/kits/restore`](api.md#post-apibulkkitsrestore) | any key | Restore a deleted kit, for many at once |
 | [`kits_share`](#kits_share) | [`POST /api/kits/{kit_id}/share`](api.md#post-apikitskit_idshare) | any key | Share a kit |
@@ -1969,6 +1970,26 @@ All your kits and those shared with you at once: how many items have expired, ar
 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
+
+## kits_reorder_list
+
+What to buy, or what is on its way, with each thing listed once however many of your kits need it: how many in all, and how many for each kit. Items are the same thing when they are the same product, or have the same name and do not say they are different products.
+
+|  |  |
+|---|---|
+| Route | [`GET /api/reorder`](api.md#get-apireorder) |
+| Read only | yes |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `dir` | string | no | one of `asc`, `desc` | Default asc. |
+| `limit` | integer | no | 1 to 1000; default `200` | Rows to return. Default 200. |
+| `offset` | integer | no | at least 0 | Rows to skip: the next value of the previous page. |
+| `show` | string | no | one of `reorder`, `on_order`; default `reorder` | reorder: what to buy. on_order: what is on its way. Default reorder. |
+| `sort` | string | no | one of ``, `name`, `usable_qty`, `suggested_qty` | Default: what matters most first. |
 
 ## kits_restore
 

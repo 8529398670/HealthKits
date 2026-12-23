@@ -25,7 +25,9 @@ For plain `http://localhost`, set `server.secure_cookies` to `false` in
 - **The use rate** is learned from what was used in the last 180 days, once
   there are two uses at least 14 days apart, or typed in by hand.
 - **Reorder** lists what to buy across all kits: at or below the reorder level,
-  about to run out, or about to expire. The app never buys anything.
+  about to run out, or about to expire. What several kits need is one row, with how many
+  in all and for each kit: the same product, or the same name where one does not say which
+  product it is. The app never buys anything.
 - **Find in stores** opens a search for an item at Amazon, Walmart, Target, Costco,
   CVS or Walgreens. The app itself asks the stores nothing and shows no prices.
 - **Import** reads CSV, Excel, pasted text, saved Amazon, Walmart, Target and Costco pages, Amazon's
@@ -33,7 +35,8 @@ For plain `http://localhost`, set `server.secure_cookies` to `false` in
   in the browser. The item names are sent to be sorted; the rest only for the rows you keep. An import can be undone.
 - **Pictures** of items from Amazon, Walmart, Target and Costco show in the rows; press one to see it larger.
   The server fetches them from the store's image host, by the picture a list or
-  saved page shows, or by Amazon's product number, for which Amazon does not always have one.
+  saved page shows, or by Amazon's product number. Where Amazon has none by number, the
+  server reads the product's page once, at most one page a second, and keeps the picture's id on the item.
 - **Sorting** puts each imported row in the kit it fits, or suggests a new kit for
   it, unless you pick one kit for the whole list. You can change any row before
   saving. It goes by the kits' names and items and by word lists; no outside

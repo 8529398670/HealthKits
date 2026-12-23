@@ -362,16 +362,28 @@ const KitUI = {
 		if ( done ) await refresh();
 	},
 
-	async sendOrder( item , order , refresh ) {
-		const before = item.order;
-		const send = ( value ) => Api.post( this.path( item , "order" ) , value ? { qty: value.qty , ordered_on: value.ordered_on || Api.localDate() } : { qty: null } );
-		await send( order );
-		Undo.record( {
-			label: I18n.get( order ? "undo.item_ordered" : "undo.item_unordered" ),
-			toast: true,
-			undo: async () => { await send( before ); await refresh(); },
-			redo: async () => { await send( order ); await refresh(); },
-		} );
+	sendOrder( item , order , refresh ) {
+		return this.sendOrders( [ { item: item , order: order } ] , refresh );
+	},
+
+	// Several items' orders as one step to undo. One refused part way leaves the
+	// ones before it ordered, and those can still be undone.
+	async sendOrders( orders , refresh ) {
+		const send = ( item , value ) => Api.post( this.path( item , "order" ) , value ? { qty: value.qty , ordered_on: value.ordered_on || Api.localDate() } : { qty: null } );
+		const sent = [];
+		try {
+			for ( const each of orders ) {
+				await send( each.item , each.order );
+				sent.push( { ...each , before: each.item.order } );
+			}
+		} finally {
+			if ( sent.length > 0 ) Undo.record( {
+				label: I18n.get( sent[ 0 ].order ? "undo.item_ordered" : "undo.item_unordered" ),
+				toast: true,
+				undo: async () => { for ( const each of sent ) await send( each.item , each.before ); await refresh(); },
+				redo: async () => { for ( const each of sent ) await send( each.item , each.order ); await refresh(); },
+			} );
+		}
 	},
 
 	order( item , order , refresh ) {

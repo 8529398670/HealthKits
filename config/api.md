@@ -4934,7 +4934,7 @@ Which of the kits you can change each item belongs in, or a new kit to make for 
 
 Get an item's picture
 
-The picture of a product, fetched from the image host of Amazon, Walmart, Target or Costco, which so never sees who is looking. 404 when there is none. Counts against server.rate_limit_upload_max.
+The picture of a product, fetched from the image host of Amazon, Walmart, Target or Costco, which so never sees who is looking. One found on an Amazon product page is kept on the items you can change that are that product. 404 when there is none. Counts against server.rate_limit_upload_max.
 
 |  |  |
 |---|---|
@@ -4947,7 +4947,7 @@ The picture of a product, fetched from the image host of Amazon, Walmart, Target
 | Name | In | Type | Required | Limits | Description |
 |---|---|---|---|---|---|
 | `image` | query | string | no |  | An item's image. Tried first. |
-| `asin` | query | string | no |  | An item's asin, for one with no image. Amazon has a picture for many products by number, not all. |
+| `asin` | query | string | no |  | An item's asin, for one with no image. Where Amazon has no picture by number, its product page is read for one. |
 | `size` | query | string | no | one of `small`, `large`; default `small` | At most 160 or 1000 pixels a side. |
 
 **Reply 200**: The picture, a JPEG or PNG
@@ -5831,6 +5831,7 @@ Take some out because it was used. It comes from the lot that expires soonest, a
 | POST | [`/api/kits/{kit_id}/share`](#post-apikitskit_idshare) | Share a kit | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/share/{user_id}/remove`](#post-apikitskit_idshareuser_idremove) | Stop sharing a kit | browser session or API key, anyone signed in |
 | GET | [`/api/overview`](#get-apioverview) | Count what needs doing | browser session or API key, anyone signed in |
+| GET | [`/api/reorder`](#get-apireorder) | List what to buy | browser session or API key, anyone signed in |
 
 ### POST /api/bulk/kits/delete
 
@@ -6305,6 +6306,36 @@ All your kits and those shared with you at once: how many items have expired, ar
 | `kits` | integer | yes |  |  |
 | `summary` | [`KitSummary`](#kitsummary) | yes |  |  |
 
+### GET /api/reorder
+
+List what to buy
+
+What to buy, or what is on its way, with each thing listed once however many of your kits need it: how many in all, and how many for each kit. Items are the same thing when they are the same product, or have the same name and do not say they are different products.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`kits_reorder_list`](mcp.md#kits_reorder_list) |
+| Errors | 400, 401, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `limit` | query | integer | no | 1 to 1000; default `200` | Rows to return. Default 200. |
+| `offset` | query | integer | no | at least 0 | Rows to skip: the next value of the previous page. |
+| `show` | query | string | no | one of `reorder`, `on_order`; default `reorder` | reorder: what to buy. on_order: what is on its way. Default reorder. |
+| `sort` | query | string | no | one of ``, `name`, `usable_qty`, `suggested_qty` | Default: what matters most first. |
+| `dir` | query | string | no | one of `asc`, `desc` | Default asc. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `groups` | array of [`ReorderGroup`](#reordergroup) | yes |  |  |
+| `next` | integer or null | yes |  | Offset of the next page, or null on the last one. |
+| `total` | integer | yes |  |  |
+
 ## Schemas
 
 The shapes the routes above refer to by name.
@@ -6533,6 +6564,7 @@ One of these:
 | `lots[].qty` | number | yes |  |  |
 | `manual_rate` | [`UseRate`](#userate) or null | yes |  |  |
 | `name` | string | yes |  |  |
+| `needed_qty` | number | yes |  | How many it is short of its target, before rounding up to whole packs. 0 when there is no need to buy. |
 | `never_expires` | boolean | yes |  |  |
 | `next_expiry` | string or null | yes |  |  |
 | `notes` | string | yes |  |  |
@@ -6577,6 +6609,7 @@ One of these:
 | `lots[].qty` | number | yes |  |  |
 | `manual_rate` | [`UseRate`](#userate) or null | yes |  |  |
 | `name` | string | yes |  |  |
+| `needed_qty` | number | yes |  | How many it is short of its target, before rounding up to whole packs. 0 when there is no need to buy. |
 | `never_expires` | boolean | yes |  |  |
 | `next_expiry` | string or null | yes |  |  |
 | `notes` | string | yes |  |  |
@@ -6797,6 +6830,31 @@ One of these:
 | `bytes_before` | integer | yes |  |  |
 | `compressed` | integer | yes |  |  |
 | `deleted` | integer | yes |  |  |
+
+### ReorderAmount
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `cost` | number or null | yes |  | What that many cost, by the price on one of the items. null: no price. |
+| `needed_qty` | number | yes |  | How many the kits are short together. |
+| `ordered_qty` | number | yes |  |  |
+| `suggested_qty` | number | yes |  | How many to buy for all of them, in whole packs. |
+| `target_qty` | number | yes |  |  |
+| `unit` | string | yes |  |  |
+| `usable_qty` | number | yes |  |  |
+
+### ReorderGroup
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `amounts` | array of [`ReorderAmount`](#reorderamount) | yes |  | One for each unit the kits count it in, so nearly always one. |
+| `asin` | string | yes |  |  |
+| `image` | string | yes |  |  |
+| `items` | array of [`KitItemRow`](#kititemrow) | yes |  | The item in each kit that needs it, with how many that kit needs. |
+| `name` | string | yes |  |  |
+| `suggested_qty` | number | yes |  |  |
+| `url` | string | yes |  |  |
+| `usable_qty` | number | yes |  | Over every kit here, whatever the unit; amounts keeps units apart. |
 
 ### Revoked
 

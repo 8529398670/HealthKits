@@ -5061,6 +5061,64 @@
       "annotations": {
         "destructiveHint": false,
         "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List what to buy"
+      },
+      "description": "What to buy, or what is on its way, with each thing listed once however many of your kits need it: how many in all, and how many for each kit. Items are the same thing when they are the same product, or have the same name and do not say they are different products.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dir": {
+            "description": "Default asc.",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "default": 200,
+            "description": "Rows to return. Default 200.",
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Rows to skip: the next value of the previous page.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "show": {
+            "default": "reorder",
+            "description": "reorder: what to buy. on_order: what is on its way. Default reorder.",
+            "enum": [
+              "reorder",
+              "on_order"
+            ],
+            "type": "string"
+          },
+          "sort": {
+            "description": "Default: what matters most first.",
+            "enum": [
+              "",
+              "name",
+              "usable_qty",
+              "suggested_qty"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "kits_reorder_list",
+      "route": "GET /api/reorder",
+      "title": "List what to buy"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
         "readOnlyHint": false,
         "title": "Restore a deleted kit"
       },

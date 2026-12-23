@@ -83,27 +83,110 @@ def _shown( row: dict[ str , Any ] , show: str ) -> bool:
 	return True
 
 
+def _rows( request: Request , kit_id: str = "" ) -> list[ dict[ str , Any ] ]:
+	"""The items in every kit whoever asked may open, or in one, worked out."""
+	day = today( request )
+	return [
+		{ **item , **stock.view( item , day ) , "kit_id": kit[ "id" ] , "kit_name": kit[ "name" ] , "access": access }
+		for kit , access in kit_shares.kits_for( get_store( request ) , me( request ).id )
+		if kit_id in ( "" , kit[ "id" ] )
+		for item in kits.live_items( kit )
+	]
+
+
+def _urgency( row: dict[ str , Any ] ) -> tuple[ int , str , str ]:
+	return ORDER.index( row[ "status" ] ) , row[ "next_expiry" ] or "9999" , row[ "name" ].lower()
+
+
 @route(
 	"GET /api/kit-items" , summary="Find items across kits" , tag=TAG ,
 	description="The items in every kit you may open, or the ones that need something: what to buy, what expired, what is about to." ,
 	mcp="kit_items_list" , read_only=True ,
 )
 def list_items( request: Request , body: ListItems ) -> ItemsReply:
-	day = today( request )
-	rows = [
-		{ **item , **stock.view( item , day ) , "kit_id": kit[ "id" ] , "kit_name": kit[ "name" ] , "access": access }
-		for kit , access in kit_shares.kits_for( get_store( request ) , me( request ).id )
-		if body.kit_id in ( "" , kit[ "id" ] )
-		for item in kits.live_items( kit )
-	]
-	rows = [ row for row in rows if _shown( row , body.show ) ]
+	rows = [ row for row in _rows( request , body.kit_id ) if _shown( row , body.show ) ]
 	if body.kit_id:
 		# By name, so an item stays where it is as its stock changes.
 		rows.sort( key=lambda row: row[ "name" ].lower() )
 	else:
-		rows.sort( key=lambda row: ( ORDER.index( row[ "status" ] ) , row[ "next_expiry" ] or "9999" , row[ "name" ].lower() ) )
+		rows.sort( key=_urgency )
 	page = sorted_page( match_rows( rows , body.q , "name" , "category" , "kit_name" ) , body.sort , body.dir , body )
 	return ItemsReply( items=msgspec.convert( page.pop( "rows" ) , list[ KitItemRow ] ) , **page )
+
+
+class ListReorder( Page ):
+	show: Annotated[ Literal[ "reorder" , "on_order" ] , QUERY , Meta( description="reorder: what to buy. on_order: what is on its way. Default reorder." ) ] = "reorder"
+	sort: Annotated[ Literal[ "" , "name" , "usable_qty" , "suggested_qty" ] , QUERY , Meta( description="Default: what matters most first." ) ] = ""
+	dir: Dir = ""
+
+
+class Amount( Reply ):
+	"""One thing's numbers across the kits that count it in this unit."""
+
+	api_name = "ReorderAmount"
+
+	unit: str
+	needed_qty: Annotated[ float , Meta( description="How many the kits are short together." ) ]
+	suggested_qty: Annotated[ float , Meta( description="How many to buy for all of them, in whole packs." ) ]
+	ordered_qty: float
+	usable_qty: float
+	target_qty: float
+	cost: Annotated[ float | None , Meta( description="What that many cost, by the price on one of the items. null: no price." ) ]
+
+
+class ReorderGroup( Reply , kw_only=True ):
+	api_name = "ReorderGroup"
+
+	name: str
+	url: str
+	asin: str
+	image: str
+	usable_qty: Annotated[ float , Meta( description="Over every kit here, whatever the unit; amounts keeps units apart." ) ]
+	suggested_qty: float
+	amounts: Annotated[ list[ Amount ] , Meta( description="One for each unit the kits count it in, so nearly always one." ) ]
+	items: Annotated[ list[ KitItemRow ] , Meta( description="The item in each kit that needs it, with how many that kit needs." ) ]
+
+
+class ReorderReply( Paged ):
+	groups: list[ ReorderGroup ]
+
+
+def _amount( unit: str , rows: list[ dict[ str , Any ] ] , ordered: bool ) -> dict[ str , Any ]:
+	qty , cost = ( 0.0 , None ) if ordered else stock.to_buy( rows )
+	return {
+		"unit": unit ,
+		"suggested_qty": qty ,
+		"cost": cost ,
+		"ordered_qty": stock.tidy( sum( row[ "order" ][ "qty" ] for row in rows if row[ "order" ] ) ) ,
+		**{ field: stock.tidy( sum( row[ field ] for row in rows ) ) for field in ( "needed_qty" , "usable_qty" , "target_qty" ) } ,
+	}
+
+
+def _group( rows: list[ dict[ str , Any ] ] , ordered: bool ) -> dict[ str , Any ]:
+	units: dict[ str , list[ dict[ str , Any ] ] ] = {}
+	for row in rows:
+		units.setdefault( row[ "unit" ].lower() , [] ).append( row )
+	amounts = [ _amount( each[ 0 ][ "unit" ] , each , ordered ) for each in units.values() ]
+	return {
+		**{ field: next( ( row[ field ] for row in rows if row.get( field ) ) , "" ) for field in ( "name" , "url" , "asin" , "image" ) } ,
+		**{ field: stock.tidy( sum( amount[ field ] for amount in amounts ) ) for field in ( "usable_qty" , "suggested_qty" ) } ,
+		"amounts": amounts ,
+		"items": rows ,
+	}
+
+
+@route(
+	"GET /api/reorder" , summary="List what to buy" , tag=TAG ,
+	description="What to buy, or what is on its way, with each thing listed once however many of your kits need it: how many in all, and how many for each kit. "
+	"Items are the same thing when they are the same product, or have the same name and do not say they are different products." ,
+	mcp="kits_reorder_list" , read_only=True ,
+)
+def list_reorder( request: Request , body: ListReorder ) -> ReorderReply:
+	rows = [ row for row in _rows( request ) if _shown( row , body.show ) ]
+	rows.sort( key=_urgency )
+	groups = [ _group( same , body.show == "on_order" ) for same in stock.same_things( rows ) ]
+	page = sorted_page( groups , body.sort , body.dir , body )
+	return ReorderReply( groups=msgspec.convert( page.pop( "rows" ) , list[ ReorderGroup ] ) , **page )
 
 
 class ExportKit( RequestType ):

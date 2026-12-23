@@ -918,6 +918,10 @@
           "name": {
             "type": "string"
           },
+          "needed_qty": {
+            "description": "How many it is short of its target, before rounding up to whole packs. 0 when there is no need to buy.",
+            "type": "number"
+          },
           "never_expires": {
             "type": "boolean"
           },
@@ -1061,6 +1065,7 @@
           "lots",
           "manual_rate",
           "name",
+          "needed_qty",
           "never_expires",
           "next_expiry",
           "notes",
@@ -1164,6 +1169,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "needed_qty": {
+            "description": "How many it is short of its target, before rounding up to whole packs. 0 when there is no need to buy.",
+            "type": "number"
           },
           "never_expires": {
             "type": "boolean"
@@ -1311,6 +1320,7 @@
           "lots",
           "manual_rate",
           "name",
+          "needed_qty",
           "never_expires",
           "next_expiry",
           "notes",
@@ -2154,6 +2164,95 @@
           "bytes_before",
           "compressed",
           "deleted"
+        ],
+        "type": "object"
+      },
+      "ReorderAmount": {
+        "properties": {
+          "cost": {
+            "description": "What that many cost, by the price on one of the items. null: no price.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "needed_qty": {
+            "description": "How many the kits are short together.",
+            "type": "number"
+          },
+          "ordered_qty": {
+            "type": "number"
+          },
+          "suggested_qty": {
+            "description": "How many to buy for all of them, in whole packs.",
+            "type": "number"
+          },
+          "target_qty": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "usable_qty": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "cost",
+          "needed_qty",
+          "ordered_qty",
+          "suggested_qty",
+          "target_qty",
+          "unit",
+          "usable_qty"
+        ],
+        "type": "object"
+      },
+      "ReorderGroup": {
+        "properties": {
+          "amounts": {
+            "description": "One for each unit the kits count it in, so nearly always one.",
+            "items": {
+              "$ref": "#/components/schemas/ReorderAmount"
+            },
+            "type": "array"
+          },
+          "asin": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "items": {
+            "description": "The item in each kit that needs it, with how many that kit needs.",
+            "items": {
+              "$ref": "#/components/schemas/KitItemRow"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "suggested_qty": {
+            "type": "number"
+          },
+          "url": {
+            "type": "string"
+          },
+          "usable_qty": {
+            "description": "Over every kit here, whatever the unit; amounts keeps units apart.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "amounts",
+          "asin",
+          "image",
+          "items",
+          "name",
+          "suggested_qty",
+          "url",
+          "usable_qty"
         ],
         "type": "object"
       },
@@ -13838,7 +13937,7 @@
     },
     "/api/item-picture": {
       "get": {
-        "description": "The picture of a product, fetched from the image host of Amazon, Walmart, Target or Costco, which so never sees who is looking. 404 when there is none. Counts against server.rate_limit_upload_max.",
+        "description": "The picture of a product, fetched from the image host of Amazon, Walmart, Target or Costco, which so never sees who is looking. One found on an Amazon product page is kept on the items you can change that are that product. 404 when there is none. Counts against server.rate_limit_upload_max.",
         "operationId": "get_api_item_picture",
         "parameters": [
           {
@@ -13851,7 +13950,7 @@
             }
           },
           {
-            "description": "An item's asin, for one with no image. Amazon has a picture for many products by number, not all.",
+            "description": "An item's asin, for one with no image. Where Amazon has no picture by number, its product page is read for one.",
             "in": "query",
             "name": "asin",
             "schema": {
@@ -23065,6 +23164,132 @@
         "summary": "Can the server do real work",
         "tags": [
           "Monitoring"
+        ]
+      }
+    },
+    "/api/reorder": {
+      "get": {
+        "description": "What to buy, or what is on its way, with each thing listed once however many of your kits need it: how many in all, and how many for each kit. Items are the same thing when they are the same product, or have the same name and do not say they are different products.",
+        "operationId": "get_api_reorder",
+        "parameters": [
+          {
+            "description": "Rows to return. Default 200.",
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Rows to skip: the next value of the previous page.",
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "reorder: what to buy. on_order: what is on its way. Default reorder.",
+            "in": "query",
+            "name": "show",
+            "schema": {
+              "default": "reorder",
+              "enum": [
+                "reorder",
+                "on_order"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default: what matters most first.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "enum": [
+                "",
+                "name",
+                "usable_qty",
+                "suggested_qty"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default asc.",
+            "in": "query",
+            "name": "dir",
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "groups": {
+                      "items": {
+                        "$ref": "#/components/schemas/ReorderGroup"
+                      },
+                      "type": "array"
+                    },
+                    "next": {
+                      "description": "Offset of the next page, or null on the last one.",
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "groups",
+                    "next",
+                    "total"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List what to buy",
+        "tags": [
+          "Kits"
         ]
       }
     },

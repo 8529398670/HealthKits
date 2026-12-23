@@ -113,6 +113,7 @@ class Item( Reply , kw_only=True ):
 	reorder_level: float
 	reorder: Annotated[ bool , Meta( description="Time to buy, and not on order yet." ) ]
 	reorder_reasons: list[ Literal[ "low" , "runs_out" , "expiring" ] ]
+	needed_qty: Annotated[ float , Meta( description="How many it is short of its target, before rounding up to whole packs. 0 when there is no need to buy." ) ]
 	suggested_qty: Annotated[ float , Meta( description="How many to buy, in whole packs. 0 when there is no need." ) ]
 	status: Annotated[ Status , Meta( description="The one thing about it that matters most." ) ]
 

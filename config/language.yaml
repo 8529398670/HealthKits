@@ -972,7 +972,7 @@ kit:
   print_item: "Item"
 
 reorder:
-  description: "What to buy, across all your kits. This app keeps the list; you do the buying."
+  description: "What to buy, across all your kits. Something several kits need is listed once. This app keeps the list; you do the buying."
   buy_heading: "To buy"
   way_heading: "On its way"
   copy_button: "Copy list"
@@ -986,6 +986,13 @@ reorder:
   reason_expiring: "The rest expires soon"
   store_button: "Open store"
   cost: "About {cost}"
+  # Under the number to buy, when whole packs come to more than is needed.
+  needed: "{qty} needed"
+  # Beside a kit's name, when several kits need the same thing.
+  kit_needs: "needs {qty}"
+  # An action on one kit's item, in a row that stands for several kits.
+  for_kit: "{action}: {kit}"
+  order_for: "How many for {kit}"
   empty: "Nothing to buy."
   way_empty: "Nothing on its way."
   ordered: "{qty}, {date}"

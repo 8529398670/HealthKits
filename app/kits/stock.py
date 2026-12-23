@@ -8,6 +8,7 @@ good through the date printed on it, and expired the day after.
 from __future__ import annotations
 
 import math
+import re
 from datetime import date , datetime , timedelta
 from typing import Any
 
@@ -175,14 +176,59 @@ def reorder_reasons( item: Item , today: date ) -> list[ str ]:
 	return reasons
 
 
-def suggested( item: Item , today: date ) -> float:
-	"""How much to buy: back up to the target, not counting what expires
-	within SOON_DAYS, in whole packs."""
-	need = item[ "target_qty" ] - lasting( item , today )
-	if need <= 0:
-		need = 1.0
-	pack = item.get( "pack_size" ) or 1
+def needed( item: Item , today: date ) -> float:
+	"""How many it is short: back up to the target, not counting what expires
+	within SOON_DAYS."""
+	need = tidy( item[ "target_qty" ] - lasting( item , today ) )
+	return need if need > 0 else 1.0
+
+
+def in_packs( need: float , pack: float ) -> float:
 	return tidy( math.ceil( need / pack - 1e-9 ) * pack )
+
+
+def suggested( item: Item , today: date ) -> float:
+	"""How much to buy: what it is short, in whole packs."""
+	return in_packs( needed( item , today ) , item.get( "pack_size" ) or 1 )
+
+
+AMAZON_PRODUCT = re.compile( r"^https?://(?:[\w-]+\.)?amazon\.[a-z.]+(?::\d+)?/(?:[^/?#]+/)?(?:dp|gp/product|gp/aw/d)/([A-Z0-9]{10})(?:[/?#]|$)" , re.IGNORECASE )
+
+
+def product_of( item: Item ) -> str:
+	"""What says which product an item is: Amazon's number, or else the address
+	it is bought at. Empty when nothing does."""
+	if item[ "asin" ]:
+		return item[ "asin" ].upper()
+	found = AMAZON_PRODUCT.match( item[ "url" ] )
+	return found[ 1 ].upper() if found else item[ "url" ].rstrip( "/" )
+
+
+def same_things( rows: list[ Item ] ) -> list[ list[ Item ] ]:
+	"""Rows that are the same thing to buy, together: the same product, or the
+	same name where one of the two does not say which product it is. Two
+	products that share a name stay apart. In the order the first of each came."""
+	names = [ " ".join( row[ "name" ].lower().split() ) for row in rows ]
+	products = [ product_of( row ) for row in rows ]
+	named: dict[ str , str ] = {}
+	for name , product in zip( names , products , strict=True ):
+		if product:
+			named.setdefault( name , product )
+	groups: dict[ tuple[ str , str ] , list[ Item ] ] = {}
+	for row , name , product in zip( rows , names , products , strict=True ):
+		product = product or named.get( name , "" )
+		groups.setdefault( ( "product" , product ) if product else ( "name" , name ) , [] ).append( row )
+	return list( groups.values() )
+
+
+def to_buy( rows: list[ Item ] ) -> tuple[ float , float | None ]:
+	"""(how many to buy, what it costs) for the viewed rows of one thing counted
+	in one unit. Packs all the same size are shared, so two kits short 3 each
+	need one pack of 10 and not two."""
+	packs = { row[ "pack_size" ] for row in rows }
+	qty = in_packs( sum( row[ "needed_qty" ] for row in rows ) , packs.pop() ) if len( packs ) == 1 else tidy( sum( row[ "suggested_qty" ] for row in rows ) )
+	priced = next( ( row for row in rows if row[ "price" ] ) , None )
+	return qty , round( priced[ "price" ] * math.ceil( qty / priced[ "pack_size" ] - 1e-9 ) , 2 ) if priced else None
 
 
 def view( item: Item , today: date ) -> dict[ str , Any ]:
@@ -223,6 +269,7 @@ def view( item: Item , today: date ) -> dict[ str , Any ]:
 		"reorder_level": reorder_level( item ) ,
 		"reorder": bool( reasons ) and not ordered ,
 		"reorder_reasons": reasons ,
+		"needed_qty": needed( item , today ) if reasons else 0.0 ,
 		"suggested_qty": suggested( item , today ) if reasons else 0.0 ,
 		"status": status ,
 	}

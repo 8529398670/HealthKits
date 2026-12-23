@@ -240,6 +240,24 @@ def edit_item( store: Store , kit_id: str , item_id: str , fields: dict[ str , A
 	return change_kit( store , kit_id , lambda kit: _edit( find_item( kit , item_id ) , fields , expect_rev ) )
 
 
+def set_picture( store: Store , kit_ids: list[ str ] , asin: str , image: str ) -> None:
+	"""Keep the picture found for a product on every item in these kits that is
+	that product and has none. It is no edit: nothing anyone typed changes, so
+	neither does the item's rev."""
+
+	def lacking( kit: Record ) -> list[ Record ]:
+		return [ item for item in live_items( kit ) if not item.get( "image" ) and stock.product_of( item ) == asin.upper() ]
+
+	def fill( kit: Record ) -> None:
+		for item in lacking( kit ):
+			item[ "image" ] = image
+
+	for kit_id in kit_ids:
+		kit = get_kit( store , kit_id )
+		if kit is not None and lacking( kit ):
+			store.update_value( BUCKET_KITS , kit_id , fill )
+
+
 def move_item( store: Store , kit_id: str , item_id: str , to_kit_id: str ) -> Record:
 	"""Put an item in another kit, with its stock and history. The kit it is in
 	now; the same one leaves it where it is."""

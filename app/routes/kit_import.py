@@ -148,20 +148,34 @@ def fetch_store_page( request: Request , body: StorePage ) -> StorePageReply:
 	return StorePageReply( url=url , html=html )
 
 
-# How many pictures are fetched at once; the rest wait their turn.
+# How many pictures are fetched at once, and how many product pages are read to
+# find one; the rest wait their turn.
 _PICTURES = asyncio.Semaphore( 8 )
+_PRODUCT_PAGES = asyncio.Semaphore( 3 )
 
 
 class ItemPicture( RequestType ):
 	image: Annotated[ str , QUERY , Meta( pattern=IMAGE_PATTERN , description="An item's image. Tried first." ) ] = ""
-	asin: Annotated[ str , QUERY , Meta( pattern=r"^([A-Za-z0-9]{10})?$" , description="An item's asin, for one with no image. Amazon has a picture for many products by number, not all." ) ] = ""
+	asin: Annotated[ str , QUERY , Meta( pattern=r"^([A-Za-z0-9]{10})?$" , description="An item's asin, for one with no image. Where Amazon has no picture by number, its product page is read for one." ) ] = ""
 	size: Annotated[ Literal[ "small" , "large" ] , QUERY , Meta( description="At most 160 or 1000 pixels a side." ) ] = "small"
+
+
+async def _picture( image: str , asin: str , size: str ) -> tuple[ bytes , str ]:
+	async with _PICTURES:
+		return await run( stores.fetch_picture , image , asin , size )
+
+
+def _find_picture( request: Request , asin: str ) -> str:
+	store , user_id = get_store( request ) , me( request ).id
+	image = stores.find_picture( asin , f"{scope_from( request )}:{user_id}" )
+	kits.set_picture( store , [ kit[ "id" ] for kit , access in kit_shares.kits_for( store , user_id ) if access != kit_shares.VIEW ] , asin , image )
+	return image
 
 
 @route(
 	"GET /api/item-picture" , summary="Get an item's picture" , tag=TAG , errors=( 404 , 409 ) , reply_type="image/*" ,
 	reply_description="The picture, a JPEG or PNG" ,
-	description="The picture of a product, fetched from the image host of Amazon, Walmart, Target or Costco, which so never sees who is looking. 404 when there is none. "
+	description="The picture of a product, fetched from the image host of Amazon, Walmart, Target or Costco, which so never sees who is looking. One found on an Amazon product page is kept on the items you can change that are that product. 404 when there is none. "
 	"Counts against server.rate_limit_upload_max." ,
 	mcp_http="it answers with the bytes of a picture, for the rows on the screen" ,
 )
@@ -169,8 +183,14 @@ async def item_picture( request: Request , body: ItemPicture ) -> Response:
 	if not body.image and not body.asin:
 		raise Refused( 404 , "no_picture" )
 	try:
-		async with _PICTURES:
-			picture , kind = await run( stores.fetch_picture , body.image , body.asin , body.size )
+		try:
+			picture , kind = await _picture( body.image , body.asin , body.size )
+		except stores.StoreError as refusal:
+			if str( refusal ) != "no_picture" or not body.asin:
+				raise
+			async with _PRODUCT_PAGES:
+				image = await run( _find_picture , request , body.asin )
+			picture , kind = await _picture( image , "" , body.size )
 	except stores.StoreError as refusal:
 		raise Refused( 404 if str( refusal ) == "no_picture" else 409 , str( refusal ) ) from None
 	return Response( picture , media_type=kind , headers={ "Cache-Control": "private, max-age=2592000" } )

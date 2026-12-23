@@ -1,5 +1,6 @@
 """Reads one page of a public Amazon or Walmart list, for the Import screen, and the
-picture of one product, for the rows (fetch_picture). The browser
+picture of one product, for the rows (fetch_picture, and find_picture for a
+product whose picture only its own Amazon page names). The browser
 cannot (another site's page is closed to it), so the server fetches the page
 and the browser finds the items in it.
 
@@ -70,6 +71,17 @@ COSTCO_PICTURES = "https://gdx-assets.costco.com"
 COSTCO_PICTURE = re.compile( r"costco_([0-9a-f-]{36})" )
 PICTURE_SIZES = { "small": 160 , "large": 1000 }
 PICTURE_MAX_BYTES = 3 * 1024 * 1024
+# An Amazon product page's main picture: the end of its <img>, whose id comes
+# late in it, and the addresses in it, the largest picture's first.
+MAIN_PICTURE = re.compile( rb'id="(?:landingImage|imgBlkFront|ebooksImgBlkFront)"[^>]*>' )
+MAIN_PICTURE_MAX = 16 * 1024
+_PICTURE_ID = r"https://[a-z0-9.-]+-amazon\.com/images/I/([A-Za-z0-9][A-Za-z0-9+-]{7,19})\."
+MAIN_PICTURE_IDS = tuple( re.compile( start + _PICTURE_ID ) for start in ( r'data-old-hires="' , r'data-a-dynamic-image="\{&quot;' , r'src="' ) )
+# How long a product page with no picture is not asked for again, and how long
+# no product page is after Amazon refused one.
+NONE_SECONDS = 24 * 3600.0
+REFUSED_SECONDS = 600.0
+FOUND_MAX = 5000
 # How each kind of picture starts. The type sent on is the one its bytes show.
 PICTURE_KINDS = ( ( b"\xff\xd8\xff" , "image/jpeg" ) , ( b"\x89PNG\r\n\x1a\n" , "image/png" ) , ( b"RIFF" , "image/webp" ) )
 
@@ -178,9 +190,9 @@ class _Pace:
 _PACE = _Pace()
 
 
-def fetch( address: str , who: str ) -> tuple[ str , str ]:
+def fetch( address: str , who: str , until: re.Pattern[ bytes ] | None = None ) -> tuple[ str , str ]:
 	"""(the address it ended at, the page). A StoreError when the store would
-	not give it."""
+	not give it. With until, the page is read only as far as its first match."""
 	request = urllib.request.Request( check_address( address ) , headers=HEADERS )
 	_PACE.wait( who )
 	deadline = time.monotonic() + TOTAL_SECONDS
@@ -190,6 +202,8 @@ def fetch( address: str , who: str ) -> tuple[ str , str ]:
 			body = bytearray()
 			while chunk := response.read1( 65536 ):
 				body += chunk
+				if until is not None and until.search( body , max( len( body ) - len( chunk ) - MAIN_PICTURE_MAX , 0 ) ):
+					break
 				if len( body ) > MAX_BYTES:
 					raise StoreError( "store_too_large" )
 				if time.monotonic() > deadline:
@@ -209,6 +223,72 @@ def fetch( address: str , who: str ) -> tuple[ str , str ]:
 	if any( sign in head for sign in ROBOT_CHECK ):
 		raise StoreError( "store_refused" )
 	return ended , page
+
+
+def main_picture( page: str ) -> str:
+	"""The store's id for the main picture on an Amazon product page, or ""."""
+	raw = page.encode()
+	found = MAIN_PICTURE.search( raw )
+	if found is None:
+		return ""
+	start = raw.rfind( b"<img" , max( found.start() - MAIN_PICTURE_MAX , 0 ) , found.start() )
+	tag = raw[ start:found.end() ].decode( "utf-8" , "replace" ) if start >= 0 else ""
+	return next( ( match[ 1 ] for pattern in MAIN_PICTURE_IDS if ( match := pattern.search( tag ) ) ) , "" )
+
+
+class _Found:
+	"""What product pages said lately, so none is asked for twice."""
+
+	def __init__( self ) -> None:
+		self._lock = threading.Lock()
+		self._images: dict[ str , tuple[ str , float ] ] = {}
+		self._refused_until = 0.0
+
+	def get( self , asin: str ) -> str | None:
+		"""The picture's id, "" for a page known to have none, None for a page
+		not read yet."""
+		now = time.monotonic()
+		with self._lock:
+			image , read_at = self._images.get( asin , ( "" , -NONE_SECONDS ) )
+			if image or now - read_at < NONE_SECONDS:
+				return image
+			if now < self._refused_until:
+				raise StoreError( "store_refused" )
+		return None
+
+	def put( self , asin: str , image: str ) -> None:
+		with self._lock:
+			if len( self._images ) >= FOUND_MAX:
+				self._images.clear()
+			self._images[ asin ] = ( image , time.monotonic() )
+
+	def refused( self ) -> None:
+		with self._lock:
+			self._refused_until = time.monotonic() + REFUSED_SECONDS
+
+
+_FOUND = _Found()
+
+
+def find_picture( asin: str , who: str ) -> str:
+	"""The store's id for a product's picture, read off its Amazon page: for the
+	many products Amazon has no picture of by number. A StoreError "no_picture"
+	when the page has none."""
+	asin = asin.upper()
+	image = _FOUND.get( asin )
+	if image is None:
+		try:
+			image = main_picture( fetch( f"https://www.amazon.com/dp/{urllib.parse.quote( asin , safe='' )}" , f"picture:{who}" , MAIN_PICTURE )[ 1 ] )
+		except StoreError as refusal:
+			if str( refusal ) in ( "store_refused" , "store_sign_in" ):
+				_FOUND.refused()
+			if str( refusal ) != "store_not_found":
+				raise
+			image = ""
+		_FOUND.put( asin , image )
+	if not image:
+		raise StoreError( "no_picture" )
+	return image
 
 
 def fetch_picture( image: str , asin: str , size: str ) -> tuple[ bytes , str ]:

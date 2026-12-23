@@ -112,6 +112,33 @@ class SortRoutesTest( RoutesTestCase ):
 			self.assertEqual( client.get( "/api/item-picture" ).status_code , 404 )
 			self.assertEqual( fetch.call_count , 4 )
 
+	def test_picture_from_the_product_page( self ) -> None:
+		client = self.sign_in( self.user.id )
+		kit = self.make( self.user , "One" , "Tape" , "Gauze" )
+		kits.edit_item( self.store , kit[ "id" ] , kit[ "items" ][ 0 ][ "id" ] , { "asin": "B000000001" } , None )
+		page = ( "<img id='x' src='https://m.media-amazon.com/images/I/11AAAAAAAAL.jpg'><img alt=\"5 > 4\" src=\"https://m.media-amazon.com/images/I/41BBBBBBBBL._SX3_.jpg\" "
+			"data-old-hires=\"https://m.media-amazon.com/images/I/81C+CCCCCCL._SL1500_.jpg\" id=\"landingImage\" class=\"a\">" )
+
+		def by_id_only( image: str , asin: str , size: str ) -> tuple[ bytes , str ]:
+			if not image:
+				raise stores.StoreError( "no_picture" )
+			return b"\xff\xd8\xff" , "image/jpeg"
+
+		with mock.patch.object( stores , "_FOUND" , stores._Found() ) , mock.patch.object( stores , "fetch_picture" , side_effect=by_id_only ) , mock.patch.object( stores , "fetch" , return_value=( "" , page ) ) as fetch:
+			for _ in range( 2 ):
+				self.assertEqual( client.get( "/api/item-picture" , params={ "asin": "B000000001" } ).status_code , 200 )
+			self.assertEqual( fetch.call_count , 1 )
+			self.assertEqual( [ item[ "image" ] for item in kits.get_kit( self.store , kit[ "id" ] )[ "items" ] ] , [ "81C+CCCCCCL" , "" ] )
+			fetch.return_value = ( "" , "<p>No picture</p>" )
+			for _ in range( 2 ):
+				self.assertEqual( client.get( "/api/item-picture" , params={ "asin": "B000000002" } ).status_code , 404 )
+			self.assertEqual( fetch.call_count , 2 )
+			# After a robot check no other page is asked for.
+			fetch.side_effect = stores.StoreError( "store_refused" )
+			for asin in ( "B000000003" , "B000000004" ):
+				self.assertEqual( client.get( "/api/item-picture" , params={ "asin": asin } ).status_code , 409 )
+			self.assertEqual( fetch.call_count , 3 )
+
 	def test_where_pictures_come_from( self ) -> None:
 		for image , start in (
 			( "71K8Q+pPgWL" , "https://m.media-amazon.com/images/I/71K8Q%2BpPgWL" ) ,

@@ -909,6 +909,10 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 @media (min-width: 576px) {
 	:is(#dashboard-table, #kit-table, #reorder-table, #way-table) td:first-child { min-width: 8.5rem; }
 }
+/* A row there can stand for several kits, each on a line of its own. */
+@media (min-width: 1200px) {
+	:is(#reorder-table, #way-table) td:first-child { min-width: 19rem; }
+}
 @media (min-width: 576px) and (max-width: 1199.98px) {
 	:is(#dashboard-table, #kit-table, #reorder-table, #way-table) :is(th, td) { padding-inline: 0.25rem; }
 	.kit-date { min-width: 8rem; }

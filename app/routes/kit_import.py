@@ -1,9 +1,9 @@
 """Importing a list into a kit. The browser reads the file, page or text and
-shows what it found; these save the rows someone kept, take an import back as
-one step, and fetch an Amazon list the browser cannot fetch itself."""
+shows what it found; these say which kit each row belongs in, save the rows
+someone kept, take an import back as one step, and fetch an Amazon list the browser cannot fetch itself."""
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated , Literal
 
 from msgspec import Meta
 from starlette.requests import Request
@@ -13,13 +13,62 @@ from app.apidocs import Request as RequestType
 from app.core import encryption
 from app.core.logs import KIND_ADMIN
 from app.core.security import scope_from
-from app.kits import amazon
+from app.kits import amazon , sorting
 from app.models import kit_shares , kits
 from app.routes.helpers import Refused , get_store
-from app.routes.kit_shapes import KitID , NewItem , allow , changed , fields_from , lots_from , me , refusals
+from app.routes.kit_shapes import ItemName , KitID , NewItem , allow , changed , fields_from , lots_from , me , refusals
 from app.routes.logs import audit
 
 TAG = "Kit import"
+
+
+class SortItem( RequestType ):
+	name: ItemName
+	category: Annotated[ str , Meta( max_length=60 ) ] = ""
+	asin: Annotated[ str , Meta( max_length=20 , description="Its Amazon product number, if known." ) ] = ""
+
+
+class SortItems( RequestType ):
+	items: Annotated[ list[ SortItem ] , Meta( min_length=1 , max_length=1000 ) ]
+
+
+class SortedItem( Reply ):
+	name: str
+	kit_id: Annotated[ str | None , Meta( description="The kit it fits. null: none of them, so new_kit." ) ]
+	kit_name: str
+	new_kit: Annotated[ str , Meta( description="A name for a new kit, the same for all that belong together. Empty when kit_id is set." ) ]
+	reason: Annotated[
+		Literal[ "same_item" , "similar_item" , "kit_topic" , "new_kit" , "no_match" ] ,
+		Meta( description="same_item: the kit lists it already. similar_item: it lists something like it. kit_topic: the kit is for, or "
+		"mostly holds, that kind of thing. new_kit: a known kind no kit fits. no_match: not a kind this app knows." ) ,
+	]
+	like: Annotated[ str , Meta( description="The item in that kit it is like, for the first two reasons." ) ]
+	sure: Annotated[ bool , Meta( description="false: a weak match, or another kit fits about as well. Worth a look." ) ]
+	in_kits: Annotated[ list[ str ] , Meta( description="The ids of the kits that list this very item already." ) ]
+
+
+class SortReply( Reply ):
+	items: Annotated[ list[ SortedItem ] , Meta( description="One for each item sent, in the same order." ) ]
+
+
+@route(
+	"POST /api/import/sort" , summary="Suggest kits for items" , tag=TAG ,
+	description="Which of the kits you can change each item belongs in, or a new kit to make for it, going by the names of the kits and "
+	"what is in them. It saves nothing: make the new kits (POST /api/kits), then import each kit's items into it. It matches words, "
+	"so use your own judgment where sure is false." ,
+	mcp="kit_items_suggest_kits" , read_only=True ,
+)
+def sort_import( request: Request , body: SortItems ) -> SortReply:
+	mine = [ ( kit , kits.live_items( kit ) ) for kit , access in kit_shares.kits_for( get_store( request ) , me( request ).id ) if access != kit_shares.VIEW ]
+	names = { kit[ "id" ]: kit[ "name" ] for kit , _ in mine }
+	placed = sorting.sort_items( [ { "name": item.name , "category": item.category , "asin": item.asin } for item in body.items ] , mine )
+	return SortReply( items=[
+		SortedItem(
+			name=item.name , kit_id=place.kit_id , kit_name=names.get( place.kit_id or "" , "" ) , new_kit=place.new_kit ,
+			reason=place.reason , like=place.like , sure=place.sure , in_kits=place.in_kits ,
+		)
+		for item , place in zip( body.items , placed , strict=True )
+	] )
 
 
 class ImportItems( RequestType ):

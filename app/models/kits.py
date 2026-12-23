@@ -239,6 +239,26 @@ def edit_item( store: Store , kit_id: str , item_id: str , fields: dict[ str , A
 	return change_kit( store , kit_id , lambda kit: _edit( find_item( kit , item_id ) , fields , expect_rev ) )
 
 
+def move_item( store: Store , kit_id: str , item_id: str , to_kit_id: str ) -> Record:
+	"""Put an item in another kit, with its stock and history. The kit it is in
+	now; the same one leaves it where it is."""
+	with store.transaction() as tx:
+		source , target = tx.get( BUCKET_KITS , kit_id ) , tx.get( BUCKET_KITS , to_kit_id )
+		if source is None or target is None or source.get( "deleted_at" ) is not None or target.get( "deleted_at" ) is not None:
+			raise KitMissingError()
+		item = find_item( source , item_id )
+		if kit_id == to_kit_id:
+			return source
+		if len( live_items( target ) ) >= ITEMS_MAX:
+			raise KitLimitError( "too_many_items" )
+		source[ "items" ] = [ each for each in source[ "items" ] if each[ "id" ] != item_id ]
+		target[ "items" ].append( item )
+		source[ "updated_at" ] = target[ "updated_at" ] = to_iso( utc_now() )
+		tx.put( BUCKET_KITS , kit_id , source )
+		tx.put( BUCKET_KITS , to_kit_id , target )
+	return target
+
+
 def delete_item( store: Store , kit_id: str , item_id: str , actor_id: int ) -> Record:
 	return change_kit( store , kit_id , lambda kit: mark_deleted( find_item( kit , item_id ) , actor_id ) )
 

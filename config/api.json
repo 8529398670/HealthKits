@@ -11736,6 +11736,111 @@
         "x-bulk-of": "POST /api/kits/{kit_id}/items/{item_id}/discard"
       }
     },
+    "/api/bulk/kits/items/move": {
+      "post": {
+        "description": "Runs POST /api/kits/{kit_id}/items/{item_id}/move once per item: items holds each one's id and fields, shared the fields they have in common (an item's own win). Each runs as that route would, in order, and one failing does not stop the rest; the reply says how each went. At most 100 items.",
+        "operationId": "post_api_bulk_kits_items_move",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "items": {
+                    "description": "One entry per thing to change: its id, and any field that differs from shared.",
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "item_id": {
+                          "description": "The item's id, in that kit.",
+                          "type": "string"
+                        },
+                        "kit_id": {
+                          "description": "The kit's id.",
+                          "type": "string"
+                        },
+                        "to_kit_id": {
+                          "description": "The kit to put it in. You need edit access to both.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_id",
+                        "kit_id"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "shared": {
+                    "additionalProperties": false,
+                    "description": "Fields every item gets, unless the item sets its own.",
+                    "properties": {
+                      "to_kit_id": {
+                        "description": "The kit to put it in. You need edit access to both.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkReply"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Move an item to another kit, for many at once",
+        "tags": [
+          "Kit items"
+        ],
+        "x-bulk-of": "POST /api/kits/{kit_id}/items/{item_id}/move"
+      }
+    },
     "/api/bulk/kits/items/order": {
       "post": {
         "description": "Runs POST /api/kits/{kit_id}/items/{item_id}/order once per item: items holds each one's id and fields, shared the fields they have in common (an item's own win). Each runs as that route would, in order, and one failing does not stop the rest; the reply says how each went. At most 100 items.",
@@ -13552,6 +13657,165 @@
           "Kit import"
         ],
         "x-mcp-http": "it hands back a raw web page for the Import screen to read; kit_items_import takes the items themselves"
+      }
+    },
+    "/api/import/sort": {
+      "post": {
+        "description": "Which of the kits you can change each item belongs in, or a new kit to make for it, going by the names of the kits and what is in them. It saves nothing: make the new kits (POST /api/kits), then import each kit's items into it. It matches words, so use your own judgment where sure is false.",
+        "operationId": "post_api_import_sort",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "items": {
+                    "items": {
+                      "properties": {
+                        "asin": {
+                          "description": "Its Amazon product number, if known.",
+                          "maxLength": 20,
+                          "type": "string"
+                        },
+                        "category": {
+                          "maxLength": 60,
+                          "type": "string"
+                        },
+                        "name": {
+                          "maxLength": 160,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 1000,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "items": {
+                      "description": "One for each item sent, in the same order.",
+                      "items": {
+                        "properties": {
+                          "in_kits": {
+                            "description": "The ids of the kits that list this very item already.",
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "kit_id": {
+                            "description": "The kit it fits. null: none of them, so new_kit.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "kit_name": {
+                            "type": "string"
+                          },
+                          "like": {
+                            "description": "The item in that kit it is like, for the first two reasons.",
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "new_kit": {
+                            "description": "A name for a new kit, the same for all that belong together. Empty when kit_id is set.",
+                            "type": "string"
+                          },
+                          "reason": {
+                            "description": "same_item: the kit lists it already. similar_item: it lists something like it. kit_topic: the kit is for, or mostly holds, that kind of thing. new_kit: a known kind no kit fits. no_match: not a kind this app knows.",
+                            "enum": [
+                              "same_item",
+                              "similar_item",
+                              "kit_topic",
+                              "new_kit",
+                              "no_match"
+                            ],
+                            "type": "string"
+                          },
+                          "sure": {
+                            "description": "false: a weak match, or another kit fits about as well. Worth a look.",
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "in_kits",
+                          "kit_id",
+                          "kit_name",
+                          "like",
+                          "name",
+                          "new_kit",
+                          "reason",
+                          "sure"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Suggest kits for items",
+        "tags": [
+          "Kit import"
+        ]
       }
     },
     "/api/join/claim": {
@@ -17239,6 +17503,109 @@
           }
         ],
         "summary": "Throw stock out",
+        "tags": [
+          "Kit items"
+        ]
+      }
+    },
+    "/api/kits/{kit_id}/items/{item_id}/move": {
+      "post": {
+        "description": "Put an item in another kit, with its stock, dates and history. It keeps its id. This is how an item sorted into the wrong kit is put right; moving it back undoes it.",
+        "operationId": "post_api_kits_kit_id_items_item_id_move",
+        "parameters": [
+          {
+            "description": "The kit's id.",
+            "in": "path",
+            "name": "kit_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The item's id, in that kit.",
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "to_kit_id": {
+                    "description": "The kit to put it in. You need edit access to both.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "to_kit_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "item": {
+                      "$ref": "#/components/schemas/KitItem"
+                    }
+                  },
+                  "required": [
+                    "item"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Move an item to another kit",
         "tags": [
           "Kit items"
         ]

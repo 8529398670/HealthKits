@@ -4041,6 +4041,103 @@
         "destructiveHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
+        "title": "Move an item to another kit"
+      },
+      "description": "Put an item in another kit, with its stock, dates and history. It keeps its id. This is how an item sorted into the wrong kit is put right; moving it back undoes it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "description": "The item's id, in that kit.",
+            "type": "string"
+          },
+          "kit_id": {
+            "description": "The kit's id.",
+            "type": "string"
+          },
+          "to_kit_id": {
+            "description": "The kit to put it in. You need edit access to both.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "kit_id",
+          "to_kit_id"
+        ],
+        "type": "object"
+      },
+      "name": "kit_items_move",
+      "route": "POST /api/kits/{kit_id}/items/{item_id}/move",
+      "title": "Move an item to another kit"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Move an item to another kit, for many at once"
+      },
+      "description": "Runs kit_items_move once per item: items holds each call's arguments, shared the arguments they have in common (an item's own win). In order; one failing does not stop the rest, and the reply says how each went. At most 100 items.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "One entry per thing to change: its id, and any field that differs from shared.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "item_id": {
+                  "description": "The item's id, in that kit.",
+                  "type": "string"
+                },
+                "kit_id": {
+                  "description": "The kit's id.",
+                  "type": "string"
+                },
+                "to_kit_id": {
+                  "description": "The kit to put it in. You need edit access to both.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "item_id",
+                "kit_id"
+              ],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "shared": {
+            "additionalProperties": false,
+            "description": "Fields every item gets, unless the item sets its own.",
+            "properties": {
+              "to_kit_id": {
+                "description": "The kit to put it in. You need edit access to both.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "name": "kit_items_move_bulk",
+      "route": "POST /api/bulk/kits/items/move",
+      "title": "Move an item to another kit, for many at once"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
         "title": "Restock an item"
       },
       "description": "Add stock, with its expiration dates. Read the date off the package; never work one out.",
@@ -4295,6 +4392,55 @@
       "name": "kit_items_restore_bulk",
       "route": "POST /api/bulk/kits/items/restore",
       "title": "Restore a removed item, for many at once"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Suggest kits for items"
+      },
+      "description": "Which of the kits you can change each item belongs in, or a new kit to make for it, going by the names of the kits and what is in them. It saves nothing: make the new kits (POST /api/kits), then import each kit's items into it. It matches words, so use your own judgment where sure is false.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "asin": {
+                  "description": "Its Amazon product number, if known.",
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                "category": {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                "name": {
+                  "maxLength": 160,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "name": "kit_items_suggest_kits",
+      "route": "POST /api/import/sort",
+      "title": "Suggest kits for items"
     },
     {
       "adminOnly": false,

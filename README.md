@@ -28,7 +28,11 @@ For plain `http://localhost`, set `server.secure_cookies` to `false` in
   about to run out, or about to expire. The app never buys anything.
 - **Import** reads CSV, Excel, pasted text, saved Amazon pages, Amazon's order
   history, public Amazon list links, and this app's own export. Files are read
-  in the browser; only the rows you keep are sent. An import can be undone.
+  in the browser. The item names are sent to be sorted; the rest only for the rows you keep. An import can be undone.
+- **Sorting** puts each imported row in the kit it fits, or suggests a new kit for
+  it, unless you pick one kit for the whole list. You can change any row before
+  saving. It goes by the kits' names and items and by word lists; no outside
+  service is asked. An item can be moved to another kit later.
 - **The calendar address** (Account screen) puts expiration and run-out dates in
   a calendar app. Anyone who has the address can read the item names.
 
@@ -41,10 +45,12 @@ around it: save the page from a browser and import that file instead.
 |---|---|
 | `app/kits/stock.py` | The stock rules: status, use rate, run-out date, what to buy |
 | `app/kits/amazon.py` | Fetches a public Amazon list, and nothing that is not Amazon |
+| `app/kits/sorting.py` | Which kit an imported item belongs in |
 | `app/kits/calendar.py` | The calendar feed |
 | `app/models/kits.py` | Kits and their items |
 | `app/routes/kit*.py`, `app/routes/calendar.py` | The API |
 | `config/kit_templates.yaml` | The starter kits, with their sources |
+| `config/kit_topics.yaml` | The kinds of supplies sorting knows, and their words |
 | `config/language.yaml` | Every text on the screen |
 | `static/js/kit_import_parse.js` | Reads every import format |
 

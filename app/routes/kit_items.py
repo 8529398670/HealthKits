@@ -133,6 +133,25 @@ def restore_item( request: Request , body: ItemPath ) -> ItemReply:
 	return _item_reply( request , kit , body.item_id )
 
 
+class MoveItem( ItemPath , kw_only=True ):
+	to_kit_id: Annotated[ str , Meta( description="The kit to put it in. You need edit access to both." ) ]
+
+
+@route(
+	"POST /api/kits/{kit_id}/items/{item_id}/move" , summary="Move an item to another kit" , tag=TAG , errors=( 403 , 404 , 409 ) ,
+	description="Put an item in another kit, with its stock, dates and history. It keeps its id. "
+	"This is how an item sorted into the wrong kit is put right; moving it back undoes it." ,
+	bulk=True ,
+	mcp="kit_items_move" ,
+)
+def move_item( request: Request , body: MoveItem ) -> ItemReply:
+	with refusals():
+		allow( request , body.kit_id , kit_shares.EDIT )
+		allow( request , body.to_kit_id , kit_shares.EDIT )
+		kit = kits.move_item( get_store( request ) , body.kit_id , body.item_id , body.to_kit_id )
+	return _item_reply( request , kit , body.item_id )
+
+
 class UseItem( ItemPath , kw_only=True ):
 	qty: Quantity = 1.0
 

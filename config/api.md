@@ -4863,6 +4863,7 @@ The disk, and each instance's share
 | Method | Path | Summary | Who may call |
 |---|---|---|---|
 | POST | [`/api/import/amazon`](#post-apiimportamazon) | Fetch an Amazon list page | browser session or API key, anyone signed in |
+| POST | [`/api/import/sort`](#post-apiimportsort) | Suggest kits for items | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/import`](#post-apikitskit_idimport) | Add many items | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/import/{batch_id}/undo`](#post-apikitskit_idimportbatch_idundo) | Undo an import | browser session or API key, anyone signed in |
 
@@ -4891,6 +4892,42 @@ One page of a public Amazon list, as Amazon sent it, for the Import screen to re
 |---|---|---|---|---|
 | `html` | string | yes |  |  |
 | `url` | string | yes |  | Where the address led. |
+
+### POST /api/import/sort
+
+Suggest kits for items
+
+Which of the kits you can change each item belongs in, or a new kit to make for it, going by the names of the kits and what is in them. It saves nothing: make the new kits (POST /api/kits), then import each kit's items into it. It matches words, so use your own judgment where sure is false.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`kit_items_suggest_kits`](mcp.md#kit_items_suggest_kits) |
+| Errors | 400, 401, 403, 429, 503 |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `items` | array of object | yes |  |  |
+| `items[].asin` | string | no | at most 20 characters | Its Amazon product number, if known. |
+| `items[].category` | string | no | at most 60 characters |  |
+| `items[].name` | string | yes | 1 to 160 characters |  |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `items` | array of object | yes |  | One for each item sent, in the same order. |
+| `items[].in_kits` | array of string | yes |  | The ids of the kits that list this very item already. |
+| `items[].kit_id` | string or null | yes |  | The kit it fits. null: none of them, so new_kit. |
+| `items[].kit_name` | string | yes |  |  |
+| `items[].like` | string | yes |  | The item in that kit it is like, for the first two reasons. |
+| `items[].name` | string | yes |  |  |
+| `items[].new_kit` | string | yes |  | A name for a new kit, the same for all that belong together. Empty when kit_id is set. |
+| `items[].reason` | string | yes | one of `same_item`, `similar_item`, `kit_topic`, `new_kit`, `no_match` | same_item: the kit lists it already. similar_item: it lists something like it. kit_topic: the kit is for, or mostly holds, that kind of thing. new_kit: a known kind no kit fits. no_match: not a kind this app knows. |
+| `items[].sure` | boolean | yes |  | false: a weak match, or another kit fits about as well. Worth a look. |
 
 ### POST /api/kits/{kit_id}/import
 
@@ -4981,6 +5018,7 @@ Remove every item an import added that is still in the kit.
 | POST | [`/api/bulk/kits/items/count`](#post-apibulkkitsitemscount) | Correct an item's stock, for many at once | browser session or API key, anyone signed in |
 | POST | [`/api/bulk/kits/items/delete`](#post-apibulkkitsitemsdelete) | Remove an item, for many at once | browser session or API key, anyone signed in |
 | POST | [`/api/bulk/kits/items/discard`](#post-apibulkkitsitemsdiscard) | Throw stock out, for many at once | browser session or API key, anyone signed in |
+| POST | [`/api/bulk/kits/items/move`](#post-apibulkkitsitemsmove) | Move an item to another kit, for many at once | browser session or API key, anyone signed in |
 | POST | [`/api/bulk/kits/items/order`](#post-apibulkkitsitemsorder) | Mark an item ordered, for many at once | browser session or API key, anyone signed in |
 | POST | [`/api/bulk/kits/items/restock`](#post-apibulkkitsitemsrestock) | Restock an item, for many at once | browser session or API key, anyone signed in |
 | POST | [`/api/bulk/kits/items/restore`](#post-apibulkkitsitemsrestore) | Restore a removed item, for many at once | browser session or API key, anyone signed in |
@@ -4991,6 +5029,7 @@ Remove every item an import added that is still in the kit.
 | POST | [`/api/kits/{kit_id}/items/{item_id}/count`](#post-apikitskit_iditemsitem_idcount) | Correct an item's stock | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/items/{item_id}/delete`](#post-apikitskit_iditemsitem_iddelete) | Remove an item | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/items/{item_id}/discard`](#post-apikitskit_iditemsitem_iddiscard) | Throw stock out | browser session or API key, anyone signed in |
+| POST | [`/api/kits/{kit_id}/items/{item_id}/move`](#post-apikitskit_iditemsitem_idmove) | Move an item to another kit | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/items/{item_id}/order`](#post-apikitskit_iditemsitem_idorder) | Mark an item ordered | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/items/{item_id}/restock`](#post-apikitskit_iditemsitem_idrestock) | Restock an item | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/items/{item_id}/restore`](#post-apikitskit_iditemsitem_idrestore) | Restore a removed item | browser session or API key, anyone signed in |
@@ -5136,6 +5175,34 @@ Runs POST /api/kits/{kit_id}/items/{item_id}/discard once per item: items holds 
 | `shared` | object | no |  | Fields every item gets, unless the item sets its own. |
 | `shared.expires_on` | string or null | no |  | Which lot, by its date; empty for the one without a date. null: everything expired. |
 | `shared.qty` | number or null | no | at most 100000 | How many of that lot. null: all of it. |
+
+**Reply 200**: Success
+
+[`BulkReply`](#bulkreply).
+
+### POST /api/bulk/kits/items/move
+
+Move an item to another kit, for many at once
+
+Runs POST /api/kits/{kit_id}/items/{item_id}/move once per item: items holds each one's id and fields, shared the fields they have in common (an item's own win). Each runs as that route would, in order, and one failing does not stop the rest; the reply says how each went. At most 100 items.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`kit_items_move_bulk`](mcp.md#kit_items_move_bulk) |
+| Errors | 400, 401, 403, 429, 503 |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `items` | array of object | yes |  | One entry per thing to change: its id, and any field that differs from shared. |
+| `items[].item_id` | string | yes |  | The item's id, in that kit. |
+| `items[].kit_id` | string | yes |  | The kit's id. |
+| `items[].to_kit_id` | string | no |  | The kit to put it in. You need edit access to both. |
+| `shared` | object | no |  | Fields every item gets, unless the item sets its own. |
+| `shared.to_kit_id` | string | no |  | The kit to put it in. You need edit access to both. |
 
 **Reply 200**: Success
 
@@ -5481,6 +5548,38 @@ Take out what expired, or one lot. It does not count as use, so the use rate sta
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
 | `change_id` | string | yes |  | Takes this change back, while it is the item's latest (the undo route). |
+| `item` | [`KitItem`](#kititem) | yes |  |  |
+
+### POST /api/kits/{kit_id}/items/{item_id}/move
+
+Move an item to another kit
+
+Put an item in another kit, with its stock, dates and history. It keeps its id. This is how an item sorted into the wrong kit is put right; moving it back undoes it.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`kit_items_move`](mcp.md#kit_items_move) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `kit_id` | path | string | yes |  | The kit's id. |
+| `item_id` | path | string | yes |  | The item's id, in that kit. |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `to_kit_id` | string | yes |  | The kit to put it in. You need edit access to both. |
+
+**Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
 | `item` | [`KitItem`](#kititem) | yes |  |  |
 
 ### POST /api/kits/{kit_id}/items/{item_id}/order

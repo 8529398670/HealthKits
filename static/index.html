@@ -902,6 +902,11 @@
 									<input id="import-kit-name" class="form-control" maxlength="80" />
 								</div>
 							</div>
+							<div id="import-places" class="app-nested mt-3" hidden>
+								<h4 class="h6" data-i18n="import.places_heading"></h4>
+								<p class="small text-body-secondary" data-i18n="import.places_help"></p>
+								<ul id="import-place-list" class="list-unstyled vstack gap-2 mb-0"></ul>
+							</div>
 							<p id="import-no-dates" class="text-body-secondary mt-3 mb-0" data-i18n="import.no_dates" hidden></p>
 							<div class="d-flex flex-wrap align-items-center gap-2 mt-3">
 								<div class="flex-grow-1" role="search">
@@ -920,6 +925,7 @@
 											<th scope="col" data-i18n="import.table_name"></th>
 											<th scope="col" data-i18n="import.table_qty"></th>
 											<th scope="col" data-i18n="import.table_expires"></th>
+											<th id="import-place-head" scope="col" data-i18n="import.table_place" hidden></th>
 											<th scope="col" data-i18n="import.table_note"></th>
 										</tr>
 									</thead>

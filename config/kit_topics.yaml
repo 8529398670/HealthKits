@@ -1,0 +1,116 @@
+# What kind of supply an item is, for sorting an import into kits
+# (app/kits/sorting.py). It decides where a list goes, never what to take.
+#
+#   name        what a new kit of these is called when none of theirs fits
+#   within      the wider kind it goes to when there is too little of it for a
+#               kit of its own
+#   kit_words   words that make a kit's name or situation about this
+#   words       words that make an item one, brand names included
+#   starters    starter kits (kit_templates.yaml) whose own items are examples:
+#               those in no other starter kit
+#   categories  starter kit categories whose items are examples
+#
+# Words match whole words, in any case, singular or plural. A phrase counts for
+# more than a word, and of two kinds that fit equally the first listed wins.
+- id: diabetes
+  name: Diabetes supplies
+  within: medicine
+  kit_words: [diabetes, diabetic, insulin, blood sugar]
+  words: [diabetes, diabetic, insulin, glucose, glucose meter, blood sugar, test strip, lancet, lancing device, glucagon, pen needle, ketone, cgm, dexcom, freestyle libre, accu chek, onetouch, contour next, sharps container]
+  starters: [diabetes]
+- id: allergy
+  name: Allergy supplies
+  within: medicine
+  kit_words: [allergy, allergies, hay fever]
+  words: [allergy, allergies, allergy relief, antihistamine, claritin, zyrtec, allegra, benadryl, flonase, loratadine, cetirizine, fexofenadine, diphenhydramine, epipen, epinephrine, auto injector]
+  starters: [allergy]
+- id: cold-flu
+  name: Cold and flu supplies
+  within: medicine
+  kit_words: [cold and flu, flu, sick day, sick]
+  words: [cold and flu, cold flu, flu, cough, cough drop, cough syrup, decongestant, lozenge, dayquil, nyquil, mucinex, sudafed, robitussin, theraflu, vicks, halls, ricola, saline nasal spray, nasal spray, sore throat, chest rub, tissues, humidifier, covid, covid test]
+  starters: [cold-flu]
+- id: vitamins
+  name: Vitamins and supplements
+  within: medicine
+  kit_words: [vitamin, supplement]
+  words: [vitamin, multivitamin, supplement, probiotic, fish oil, omega 3, magnesium glycinate, zinc, melatonin, collagen, turmeric, biotin, folic acid, creatine]
+- id: burns
+  name: Burn care
+  within: first-aid
+  kit_words: [burn]
+  words: [burn, burn gel, burn dressing, burn cream, burnaid, water jel, silver sulfadiazine, aloe vera]
+  starters: [burns]
+- id: bleeding-control
+  name: Bleeding control kit
+  within: first-aid
+  kit_words: [bleeding, trauma, ifak, stop the bleed]
+  words: [tourniquet, hemostatic, quikclot, celox, chest seal, israeli bandage, pressure bandage, wound packing, trauma dressing, trauma pad, compressed gauze]
+  starters: [bleeding-control]
+- id: dental
+  name: Dental supplies
+  within: hygiene
+  kit_words: [dental, teeth, tooth, oral care]
+  words: [dental, tooth, teeth, toothbrush, toothpaste, floss, flosser, mouthwash, mouth rinse, interdental, denture, orajel, listerine, colgate, crest, sensodyne, waterpik, retainer]
+  starters: [dental]
+- id: pet
+  name: Pet kit
+  kit_words: [pet, dog, cat, puppy, kitten]
+  words: [pet, dog, cat, puppy, kitten, veterinary, vet, leash, harness, litter, flea, dog food, cat food, collar]
+  starters: [first-aid-pet]
+- id: baby
+  name: Baby and child kit
+  kit_words: [baby, child, children, kid, infant, toddler, nursery]
+  words: [baby, infant, toddler, newborn, diaper, baby wipes, baby formula, infant formula, pacifier, pedialyte, nasal aspirator, desitin, children tylenol, children motrin, pampers, huggies]
+  starters: [first-aid-baby-child]
+- id: older-adult-care
+  name: Home care supplies
+  kit_words: [elder, elderly, caregiver, caregiving, home care, senior, incontinence]
+  words: [incontinence, walker, cane, wheelchair, bed pad, underpad, adult brief, hearing aid, depend underwear, compression stocking, blood pressure monitor, bedpan, commode]
+  starters: [older-adult-care]
+- id: first-aid
+  name: First aid kit
+  kit_words: [first aid, medkit, med kit, medical kit]
+  words: [first aid, bandage, band aid, gauze, gauze pad, adhesive tape, medical tape, wound, antiseptic, antibiotic ointment, neosporin, bacitracin, polysporin, hydrogen peroxide, isopropyl alcohol, rubbing alcohol, alcohol pad, alcohol wipe, alcohol prep, povidone iodine, betadine, steri strip, butterfly closure, tweezers, splint, sam splint, cold pack, ice pack, elastic bandage, ace bandage, coban, self adherent wrap, tegaderm, nonstick pad, moleskin, blister, eyewash, trauma shears, cpr, nitrile glove, disposable glove, exam glove, medical glove, curad, nexcare, sterile, saline wound wash]
+  categories: [Bandages, Wound care]
+- id: medicine
+  name: Medicine cabinet
+  within: first-aid
+  kit_words: [medicine, medication, medicine cabinet, pharmacy, prescription, meds, pill]
+  words: [medicine, medication, tablet, caplet, capsule, softgel, pain reliever, pain relief, fever reducer, ibuprofen, acetaminophen, naproxen, aspirin, tylenol, advil, motrin, aleve, excedrin, bayer, antacid, tums, pepto bismol, pepcid, omeprazole, famotidine, imodium, loperamide, anti diarrheal, laxative, miralax, dulcolax, dramamine, hydrocortisone, cortizone, calamine, antifungal, oral rehydration, electrolyte, liquid iv, inhaler, thermometer, digital thermometer, pill organizer, eye drops, prescription, simethicone, gas x]
+  categories: [Medicine]
+- id: food-water
+  name: Emergency food and water
+  within: emergency
+  kit_words: [food, water, pantry, food storage]
+  words: [food, emergency food, water, drinking water, water bottle, water purification, water filter, aquatabs, lifestraw, sawyer squeeze, water storage, freeze dried, canned, snack, protein bar, granola bar, energy bar, ration, mre, peanut butter, soup, can opener, datrex, mountain house]
+  categories: [Food, Water]
+- id: light-power
+  name: Power outage kit
+  within: emergency
+  kit_words: [power outage, blackout, power]
+  words: [flashlight, headlamp, lantern, battery, batteries, aa batteries, aaa batteries, power bank, portable charger, solar charger, weather radio, hand crank, candle, glow stick, generator, power station, duracell, energizer, extension cord]
+  categories: [Light and power]
+- id: car
+  name: Car emergency kit
+  within: emergency
+  kit_words: [car, vehicle, truck, auto, roadside, winter car]
+  words: [jumper cable, jump starter, ice scraper, tire inflator, tire repair, tow strap, road flare, reflective triangle, warning triangle, traction mat, windshield, car charger, roadside]
+  starters: [winter-car]
+- id: hygiene
+  name: Hygiene supplies
+  kit_words: [hygiene, toiletries, toiletry, bathroom, sanitation]
+  words: [hygiene, soap, body wash, shampoo, conditioner, deodorant, hand sanitizer, purell, disinfecting wipes, clorox, lysol, bleach, toilet paper, paper towel, wet wipes, moist towelette, tampon, sanitary pad, menstrual, razor, lotion, moisturizer, chapstick, lip balm, cotton swab, q tips, cotton ball, garbage bag, trash bag]
+  categories: [Hygiene]
+- id: outdoors
+  name: Outdoor kit
+  within: emergency
+  kit_words: [hiking, camping, outdoor, backpacking, trail]
+  words: [insect repellent, bug spray, deet, picaridin, sunscreen, sunblock, tick remover, snake bite, bear spray, compass, paracord, fire starter, tent, sleeping bag, backpack]
+  starters: [first-aid-hiking]
+- id: emergency
+  name: Emergency kit
+  kit_words: [emergency, go bag, bug out, evacuation, disaster, earthquake, wildfire, flood, hurricane, tornado, shelter, survival, preparedness, 72 hour]
+  words: [emergency, survival, n95, kn95, respirator, face mask, thermal blanket, mylar blanket, space blanket, emergency blanket, hand warmer, warm blanket, poncho, whistle, multi tool, duct tape, fire extinguisher, work gloves, safety goggles, smoke detector, carbon monoxide, plastic sheeting, document bag, wrench, tarp, rope, air purifier]
+  starters: [go-bag-72, shelter-home-2wk, wildfire-evac, flood, earthquake]
+  categories: [Warmth, Documents, Protection]

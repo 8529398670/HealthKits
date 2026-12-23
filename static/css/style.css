@@ -916,6 +916,7 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 }
 .import-name { min-width: 14rem; width: 45%; }
 .import-qty { min-width: 6rem; }
+.import-place { min-width: 11rem; }
 .import-qty input { max-width: 7rem; }
 
 /* A kit on paper: only #kit-print, in black on white whatever the theme. */

@@ -83,10 +83,13 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`kit_items_list`](#kit_items_list) | [`GET /api/kit-items`](api.md#get-apikit-items) | any key | Find items across kits |
 | [`kit_items_mark_ordered`](#kit_items_mark_ordered) | [`POST /api/kits/{kit_id}/items/{item_id}/order`](api.md#post-apikitskit_iditemsitem_idorder) | any key | Mark an item ordered |
 | [`kit_items_mark_ordered_bulk`](#kit_items_mark_ordered_bulk) | [`POST /api/bulk/kits/items/order`](api.md#post-apibulkkitsitemsorder) | any key | Mark an item ordered, for many at once |
+| [`kit_items_move`](#kit_items_move) | [`POST /api/kits/{kit_id}/items/{item_id}/move`](api.md#post-apikitskit_iditemsitem_idmove) | any key | Move an item to another kit |
+| [`kit_items_move_bulk`](#kit_items_move_bulk) | [`POST /api/bulk/kits/items/move`](api.md#post-apibulkkitsitemsmove) | any key | Move an item to another kit, for many at once |
 | [`kit_items_restock`](#kit_items_restock) | [`POST /api/kits/{kit_id}/items/{item_id}/restock`](api.md#post-apikitskit_iditemsitem_idrestock) | any key | Restock an item |
 | [`kit_items_restock_bulk`](#kit_items_restock_bulk) | [`POST /api/bulk/kits/items/restock`](api.md#post-apibulkkitsitemsrestock) | any key | Restock an item, for many at once |
 | [`kit_items_restore`](#kit_items_restore) | [`POST /api/kits/{kit_id}/items/{item_id}/restore`](api.md#post-apikitskit_iditemsitem_idrestore) | any key | Restore a removed item |
 | [`kit_items_restore_bulk`](#kit_items_restore_bulk) | [`POST /api/bulk/kits/items/restore`](api.md#post-apibulkkitsitemsrestore) | any key | Restore a removed item, for many at once |
+| [`kit_items_suggest_kits`](#kit_items_suggest_kits) | [`POST /api/import/sort`](api.md#post-apiimportsort) | any key | Suggest kits for items |
 | [`kit_items_undo`](#kit_items_undo) | [`POST /api/kits/{kit_id}/items/{item_id}/undo`](api.md#post-apikitskit_iditemsitem_idundo) | any key | Undo a stock change |
 | [`kit_items_undo_import`](#kit_items_undo_import) | [`POST /api/kits/{kit_id}/import/{batch_id}/undo`](api.md#post-apikitskit_idimportbatch_idundo) | any key | Undo an import |
 | [`kit_items_use`](#kit_items_use) | [`POST /api/kits/{kit_id}/items/{item_id}/use`](api.md#post-apikitskit_iditemsitem_iduse) | any key | Use an item |
@@ -1534,6 +1537,45 @@ Runs kit_items_mark_ordered once per item: items holds each call's arguments, sh
 | `shared.ordered_on` | string or null | no |  | null: today. |
 | `shared.qty` | number or null | no | at most 100000 | How many were ordered. null: it is not on order after all. |
 
+## kit_items_move
+
+Put an item in another kit, with its stock, dates and history. It keeps its id. This is how an item sorted into the wrong kit is put right; moving it back undoes it.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/kits/{kit_id}/items/{item_id}/move`](api.md#post-apikitskit_iditemsitem_idmove) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `item_id` | string | yes |  | The item's id, in that kit. |
+| `kit_id` | string | yes |  | The kit's id. |
+| `to_kit_id` | string | yes |  | The kit to put it in. You need edit access to both. |
+
+## kit_items_move_bulk
+
+Runs kit_items_move once per item: items holds each call's arguments, shared the arguments they have in common (an item's own win). In order; one failing does not stop the rest, and the reply says how each went. At most 100 items.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/bulk/kits/items/move`](api.md#post-apibulkkitsitemsmove) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `items` | array of object | yes |  | One entry per thing to change: its id, and any field that differs from shared. |
+| `items[].item_id` | string | yes |  | The item's id, in that kit. |
+| `items[].kit_id` | string | yes |  | The kit's id. |
+| `items[].to_kit_id` | string | no |  | The kit to put it in. You need edit access to both. |
+| `shared` | object | no |  | Fields every item gets, unless the item sets its own. |
+| `shared.to_kit_id` | string | no |  | The kit to put it in. You need edit access to both. |
+
 ## kit_items_restock
 
 Add stock, with its expiration dates. Read the date off the package; never work one out.
@@ -1617,6 +1659,25 @@ Runs kit_items_restore once per item: items holds each call's arguments, shared 
 | `items[].item_id` | string | yes |  | The item's id, in that kit. |
 | `items[].kit_id` | string | yes |  | The kit's id. |
 | `shared` | object | no |  | Fields every item gets, unless the item sets its own. |
+
+## kit_items_suggest_kits
+
+Which of the kits you can change each item belongs in, or a new kit to make for it, going by the names of the kits and what is in them. It saves nothing: make the new kits (POST /api/kits), then import each kit's items into it. It matches words, so use your own judgment where sure is false.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/import/sort`](api.md#post-apiimportsort) |
+| Read only | yes |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `items` | array of object | yes |  |  |
+| `items[].asin` | string | no | at most 20 characters | Its Amazon product number, if known. |
+| `items[].category` | string | no | at most 60 characters |  |
+| `items[].name` | string | yes | 1 to 160 characters |  |
 
 ## kit_items_undo
 

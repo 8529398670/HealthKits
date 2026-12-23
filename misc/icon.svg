@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+	<!-- Source of static/icon.png. Full square: phones and style.css round the corners.
+	     Rebuild: rsvg-convert -w 512 -h 512 misc/icon.svg -o static/icon.png -->
+	<defs>
+		<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#8fe0d8"/>
+			<stop offset="1" stop-color="#4fb8af"/>
+		</linearGradient>
+	</defs>
+	<rect width="512" height="512" fill="url(#ground)"/>
+	<path d="M188 158v-28a32 32 0 0 1 32-32h72a32 32 0 0 1 32 32v28" fill="none" stroke="#243037" stroke-width="34" stroke-linecap="round"/>
+	<rect x="78" y="150" width="356" height="264" rx="54" fill="#ffffff"/>
+	<path d="M256 368C214 334 170 302 170 256c0-28 21-48 46-48 17 0 32 9 40 24 8-15 23-24 40-24 25 0 46 20 46 48 0 46-44 78-86 112z" fill="#e0457f"/>
+</svg>

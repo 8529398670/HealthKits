@@ -156,6 +156,7 @@ const KitUI = {
 				: this.button( "items.order_button" , () => this.askOrder( item , refresh ) ),
 			this.button( "items.count_button" , () => this.count( item , refresh ) ),
 			this.button( "items.edit_button" , () => this.edit( item , refresh ) ),
+			this.button( "items.move_button" , () => this.move( item , refresh ) ),
 			this.historyButton( item ),
 			this.button( "items.remove_button" , () => this.remove( item , refresh ) , "danger" ),
 		] ) ) ] );
@@ -349,6 +350,36 @@ const KitUI = {
 	recordPresence( item , label , added , refresh ) {
 		const set = async ( there ) => { await Api.post( this.path( item , there ? "restore" : "delete" ) ); await refresh(); };
 		Undo.record( { label: I18n.get( label ) , toast: true , undo: () => set( !added ) , redo: () => set( added ) } );
+	},
+
+	async move( item , refresh ) {
+		let kits;
+		try {
+			kits = ( await this.all( "/api/kits" , "kits" , {} ) ).filter( ( kit ) => kit.access !== "view" && kit.id !== item.kit_id );
+		} catch ( error ) {
+			App.showError( Dom.worded( error ) );
+			return;
+		}
+		if ( kits.length === 0 ) {
+			App.showError( I18n.get( "items.move_none" ) );
+			return;
+		}
+		const send = ( from , to ) => Api.post( "/api/kits/" + from + "/items/" + item.id + "/move" , { to_kit_id: to } );
+		const done = await Dom.form( {
+			title: this.say( "items.move_heading" , { name: item.name } ),
+			submit: I18n.get( "items.move_button" ),
+			fields: [ { name: "to" , label: I18n.get( "items.move_label" ) , type: "select" , options: kits.map( ( kit ) => ( { value: kit.id , label: kit.name } ) ) } ],
+			save: async ( values ) => {
+				await send( item.kit_id , values.to );
+				Undo.record( {
+					label: I18n.get( "undo.item_moved" ),
+					toast: true,
+					undo: async () => { await send( values.to , item.kit_id ); await refresh(); },
+					redo: async () => { await send( item.kit_id , values.to ); await refresh(); },
+				} );
+			},
+		} );
+		if ( done ) await refresh();
 	},
 
 	remove( item , refresh ) {

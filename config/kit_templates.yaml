@@ -1,0 +1,2740 @@
+# Starter kits for the health and emergency supplies tracker.
+# These lists are a starting point drawn from published guidance, not medical advice;
+# adjust them with your doctor, pharmacist, vet or local officials.
+# shelf_months is only a typical figure: the date printed on the item always counts.
+- id: first-aid-home
+  name: Home first aid kit
+  group: First aid
+  situation: home
+  icon: house-heart
+  description: A general first aid kit for one household of about four people, kept where adults can reach it quickly.
+  sources:
+  - name: 'MedlinePlus: First aid'
+    url: https://medlineplus.gov/firstaid.html
+  - name: 'Family Doctor (AAFP): What do I need in my first aid kit?'
+    url: https://familydoctor.org/what-do-i-need-in-my-first-aid-kit/
+  items:
+  - name: Adhesive bandages, assorted sizes
+    qty: 2
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Sterile gauze pads, 4 x 4 inch
+    qty: 2
+    unit: box
+    category: Wound care
+    shelf_months: 60
+  - name: Roller gauze bandage
+    qty: 2
+    unit: roll
+    category: Bandages
+    shelf_months: 60
+  - name: Medical adhesive tape
+    qty: 1
+    unit: roll
+    category: Bandages
+    shelf_months: 36
+  - name: Elastic bandage wrap
+    qty: 2
+    unit: each
+    category: Bandages
+    shelf_months: 36
+  - name: Triangular bandage
+    qty: 2
+    unit: each
+    category: Bandages
+    notes: Can be used as a sling
+    never_expires: true
+  - name: Large absorbent trauma pad
+    qty: 2
+    unit: each
+    category: Wound care
+    shelf_months: 60
+  - name: Antiseptic wipes
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Antibiotic ointment, single-use packets
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Sterile saline eyewash
+    qty: 1
+    unit: bottle
+    category: Wound care
+    notes: Replace once opened or past the date
+    shelf_months: 24
+  - name: Instant cold pack
+    qty: 4
+    unit: each
+    category: Wound care
+    notes: Single use; replace after using
+    shelf_months: 36
+  - name: Trauma shears
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Tweezers
+    qty: 1
+    unit: each
+    category: Tools
+    notes: For splinters and ticks
+    never_expires: true
+  - name: Disposable gloves, non-latex
+    qty: 6
+    unit: pair
+    category: Protection
+    notes: Non-latex in case of latex allergy
+    shelf_months: 36
+  - name: CPR breathing barrier
+    qty: 1
+    unit: each
+    category: Protection
+  - name: Digital thermometer
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Keep spare batteries; avoid mercury types
+    never_expires: true
+  - name: Safety pins
+    qty: 1
+    unit: pack
+    category: Tools
+    never_expires: true
+  - name: Pain and fever reliever
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Antihistamine tablets
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Hydrocortisone cream
+    qty: 1
+    unit: tube
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Anti-diarrheal medicine
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Alcohol-based hand sanitizer
+    qty: 1
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+  - name: First aid guide
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Check it covers the kit's contents
+    never_expires: true
+  - name: Emergency contact and medical information card
+    qty: 1
+    unit: each
+    category: Documents
+    notes: One per person; update when anything changes
+    never_expires: true
+- id: first-aid-car
+  name: Car first aid kit
+  group: First aid
+  situation: car
+  icon: car-front
+  description: A compact first aid kit for one vehicle, kept out of direct sun.
+  sources:
+  - name: 'MedlinePlus: First aid'
+    url: https://medlineplus.gov/firstaid.html
+  - name: 'Family Doctor (AAFP): What do I need in my first aid kit?'
+    url: https://familydoctor.org/what-do-i-need-in-my-first-aid-kit/
+  - name: 'Ready.gov: Car safety'
+    url: https://www.ready.gov/car
+  items:
+  - name: Adhesive bandages, assorted sizes
+    qty: 1
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Sterile gauze pads, 4 x 4 inch
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 60
+  - name: Roller gauze bandage
+    qty: 1
+    unit: roll
+    category: Bandages
+    shelf_months: 60
+  - name: Medical adhesive tape
+    qty: 1
+    unit: roll
+    category: Bandages
+    shelf_months: 36
+  - name: Triangular bandage
+    qty: 1
+    unit: each
+    category: Bandages
+    notes: Can be used as a sling
+    never_expires: true
+  - name: Large absorbent trauma pad
+    qty: 1
+    unit: each
+    category: Wound care
+    shelf_months: 60
+  - name: Antiseptic wipes
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Instant cold pack
+    qty: 2
+    unit: each
+    category: Wound care
+    notes: Single use; replace after using
+    shelf_months: 36
+  - name: Trauma shears
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Disposable gloves, non-latex
+    qty: 4
+    unit: pair
+    category: Protection
+    notes: Non-latex in case of latex allergy
+    shelf_months: 36
+  - name: Alcohol-based hand sanitizer
+    qty: 1
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+  - name: Flashlight
+    qty: 1
+    unit: each
+    category: Light and power
+    never_expires: true
+  - name: Emergency thermal blanket
+    qty: 2
+    unit: each
+    category: Warmth
+    never_expires: true
+  - name: Drinking water
+    qty: 2
+    unit: gallon
+    category: Water
+    notes: Swap for fresh water when the weather turns
+    shelf_months: 12
+  - name: Reflective warning triangle
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: First aid guide
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Check it covers the kit's contents
+    never_expires: true
+  - name: Emergency contact and medical information card
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Include allergies and regular medicines
+    never_expires: true
+- id: first-aid-travel
+  name: Travel first aid kit
+  group: First aid
+  situation: travel
+  icon: airplane
+  description: A personal travel health kit for one person, adjusted to the trip and what is available where you are going.
+  sources:
+  - name: 'CDC Yellow Book: Travel health kits'
+    url: https://www.cdc.gov/yellow-book/hcp/preparing-international-travelers/travel-health-kits.html
+  - name: 'Family Doctor (AAFP): What do I need in my first aid kit?'
+    url: https://familydoctor.org/what-do-i-need-in-my-first-aid-kit/
+  items:
+  - name: Adhesive bandages, assorted sizes
+    qty: 1
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Waterproof adhesive bandages
+    qty: 1
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Blister pads
+    qty: 1
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Sterile gauze pads, 4 x 4 inch
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 60
+  - name: Medical adhesive tape
+    qty: 1
+    unit: roll
+    category: Bandages
+    shelf_months: 36
+  - name: Elastic bandage wrap
+    qty: 1
+    unit: each
+    category: Bandages
+    shelf_months: 36
+  - name: Small scissors
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Tweezers
+    qty: 1
+    unit: each
+    category: Tools
+    notes: For splinters and ticks
+    never_expires: true
+  - name: Antiseptic wipes
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Antibiotic ointment, single-use packets
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Hydrocortisone cream
+    qty: 1
+    unit: tube
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Pain and fever reliever
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Antihistamine tablets
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Anti-diarrheal medicine
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Oral rehydration salts
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the package directions
+    shelf_months: 24
+  - name: Antacid tablets
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Motion sickness medicine
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Digital thermometer
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Keep spare batteries; avoid mercury types
+    never_expires: true
+  - name: Sunscreen
+    qty: 1
+    unit: bottle
+    category: Protection
+    shelf_months: 36
+  - name: Insect repellent
+    qty: 1
+    unit: bottle
+    category: Protection
+    shelf_months: 36
+  - name: Alcohol-based hand sanitizer
+    qty: 1
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+  - name: Face masks
+    qty: 1
+    unit: box
+    category: Protection
+    shelf_months: 36
+  - name: Prescription medicines
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed; carry in original labeled packaging in hand luggage
+  - name: Epinephrine auto-injector
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed
+  - name: Emergency contact and medical information card
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Include generic drug names, allergies and insurance details
+    never_expires: true
+- id: first-aid-hiking
+  name: Hiking first aid kit
+  group: First aid
+  situation: hiking
+  icon: compass
+  description: A light first aid kit for one hiker or a small group on day trips.
+  sources:
+  - name: 'CDC Yellow Book: Travel health kits'
+    url: https://www.cdc.gov/yellow-book/hcp/preparing-international-travelers/travel-health-kits.html
+  - name: 'Ready.gov: Build a Kit'
+    url: https://www.ready.gov/kit
+  - name: 'Family Doctor (AAFP): What do I need in my first aid kit?'
+    url: https://familydoctor.org/what-do-i-need-in-my-first-aid-kit/
+  items:
+  - name: Adhesive bandages, assorted sizes
+    qty: 1
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Waterproof adhesive bandages
+    qty: 1
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Blister pads
+    qty: 1
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Sterile gauze pads, 4 x 4 inch
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 60
+  - name: Roller gauze bandage
+    qty: 1
+    unit: roll
+    category: Bandages
+    shelf_months: 60
+  - name: Medical adhesive tape
+    qty: 1
+    unit: roll
+    category: Bandages
+    shelf_months: 36
+  - name: Elastic bandage wrap
+    qty: 1
+    unit: each
+    category: Bandages
+    shelf_months: 36
+  - name: Triangular bandage
+    qty: 1
+    unit: each
+    category: Bandages
+    notes: Can be used as a sling
+    never_expires: true
+  - name: Antiseptic wipes
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Antibiotic ointment, single-use packets
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Tweezers
+    qty: 1
+    unit: each
+    category: Tools
+    notes: For splinters and ticks
+    never_expires: true
+  - name: Small scissors
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Disposable gloves, non-latex
+    qty: 2
+    unit: pair
+    category: Protection
+    notes: Non-latex in case of latex allergy
+    shelf_months: 36
+  - name: Pain and fever reliever
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Antihistamine tablets
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Emergency thermal blanket
+    qty: 1
+    unit: each
+    category: Warmth
+    never_expires: true
+  - name: Whistle
+    qty: 1
+    unit: each
+    category: Tools
+    notes: To signal for help
+    never_expires: true
+  - name: Headlamp
+    qty: 1
+    unit: each
+    category: Light and power
+    never_expires: true
+  - name: Sunscreen
+    qty: 1
+    unit: bottle
+    category: Protection
+    shelf_months: 36
+  - name: Insect repellent
+    qty: 1
+    unit: bottle
+    category: Protection
+    shelf_months: 36
+  - name: Water purification tablets
+    qty: 1
+    unit: bottle
+    category: Water
+    notes: Follow the package directions
+    shelf_months: 36
+  - name: Alcohol-based hand sanitizer
+    qty: 1
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+  - name: First aid guide
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Check it covers the kit's contents
+    never_expires: true
+- id: first-aid-sports
+  name: Sports first aid kit
+  group: First aid
+  situation: sports
+  icon: trophy
+  description: A first aid kit for a sports team or club of about fifteen players, stored in the team bag.
+  sources:
+  - name: 'Family Doctor (AAFP): What do I need in my first aid kit?'
+    url: https://familydoctor.org/what-do-i-need-in-my-first-aid-kit/
+  - name: 'MedlinePlus: First aid'
+    url: https://medlineplus.gov/firstaid.html
+  items:
+  - name: Adhesive bandages, assorted sizes
+    qty: 3
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Blister pads
+    qty: 2
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Sterile gauze pads, 4 x 4 inch
+    qty: 2
+    unit: box
+    category: Wound care
+    shelf_months: 60
+  - name: Roller gauze bandage
+    qty: 2
+    unit: roll
+    category: Bandages
+    shelf_months: 60
+  - name: Athletic tape
+    qty: 3
+    unit: roll
+    category: Bandages
+    shelf_months: 36
+  - name: Elastic bandage wrap
+    qty: 4
+    unit: each
+    category: Bandages
+    shelf_months: 36
+  - name: Triangular bandage
+    qty: 2
+    unit: each
+    category: Bandages
+    notes: Can be used as a sling
+    never_expires: true
+  - name: Aluminum finger splint
+    qty: 2
+    unit: each
+    category: Wound care
+    never_expires: true
+  - name: Large absorbent trauma pad
+    qty: 2
+    unit: each
+    category: Wound care
+    shelf_months: 60
+  - name: Antiseptic wipes
+    qty: 2
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Sterile saline eyewash
+    qty: 1
+    unit: bottle
+    category: Wound care
+    notes: Replace once opened or past the date
+    shelf_months: 24
+  - name: Instant cold pack
+    qty: 8
+    unit: each
+    category: Wound care
+    notes: Single use; replace after using
+    shelf_months: 36
+  - name: Trauma shears
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Tweezers
+    qty: 1
+    unit: each
+    category: Tools
+    notes: For splinters and ticks
+    never_expires: true
+  - name: Disposable gloves, non-latex
+    qty: 10
+    unit: pair
+    category: Protection
+    notes: Non-latex in case of latex allergy
+    shelf_months: 36
+  - name: CPR breathing barrier
+    qty: 1
+    unit: each
+    category: Protection
+  - name: Digital thermometer
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Keep spare batteries; avoid mercury types
+    never_expires: true
+  - name: Alcohol-based hand sanitizer
+    qty: 1
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+  - name: First aid guide
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Check it covers the kit's contents
+    never_expires: true
+  - name: Emergency contact and medical information card
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Keep each player's emergency contact and allergy details
+    never_expires: true
+- id: first-aid-workplace
+  name: Workplace first aid kit
+  group: First aid
+  situation: workplace
+  icon: building
+  description: A first aid kit for a small work area of about ten people; match its size to the real hazards at your workplace.
+  sources:
+  - name: 'OSHA: 1910.151 Appendix A, first aid kits'
+    url: https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.151AppA
+  - name: 'OSHA: Medical and first aid'
+    url: https://www.osha.gov/medical-first-aid
+  - name: 'Family Doctor (AAFP): What do I need in my first aid kit?'
+    url: https://familydoctor.org/what-do-i-need-in-my-first-aid-kit/
+  items:
+  - name: Adhesive bandages, assorted sizes
+    qty: 2
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Sterile gauze pads, 4 x 4 inch
+    qty: 2
+    unit: box
+    category: Wound care
+    shelf_months: 60
+  - name: Roller gauze bandage
+    qty: 2
+    unit: roll
+    category: Bandages
+    shelf_months: 60
+  - name: Medical adhesive tape
+    qty: 2
+    unit: roll
+    category: Bandages
+    shelf_months: 36
+  - name: Triangular bandage
+    qty: 4
+    unit: each
+    category: Bandages
+    notes: Can be used as a sling
+    never_expires: true
+  - name: Large absorbent trauma pad
+    qty: 4
+    unit: each
+    category: Wound care
+    shelf_months: 60
+  - name: Sterile burn dressing
+    qty: 2
+    unit: each
+    category: Wound care
+    shelf_months: 36
+  - name: Antiseptic wipes
+    qty: 2
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Antibiotic ointment, single-use packets
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Sterile saline eyewash
+    qty: 2
+    unit: bottle
+    category: Wound care
+    notes: Replace once opened or past the date
+    shelf_months: 24
+  - name: Sterile eye pads
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 60
+  - name: Instant cold pack
+    qty: 4
+    unit: each
+    category: Wound care
+    notes: Single use; replace after using
+    shelf_months: 36
+  - name: Aluminum finger splint
+    qty: 1
+    unit: each
+    category: Wound care
+    never_expires: true
+  - name: Trauma shears
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Disposable gloves, non-latex
+    qty: 10
+    unit: pair
+    category: Protection
+    notes: Non-latex in case of latex allergy
+    shelf_months: 36
+  - name: CPR breathing barrier
+    qty: 1
+    unit: each
+    category: Protection
+  - name: Alcohol-based hand sanitizer
+    qty: 1
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+  - name: First aid guide
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Check it covers the kit's contents
+    never_expires: true
+  - name: Emergency contact and medical information card
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Post the emergency numbers near the kit
+    never_expires: true
+- id: first-aid-classroom
+  name: Classroom first aid kit
+  group: First aid
+  situation: classroom
+  icon: mortarboard
+  description: A first aid kit for one classroom of about twenty-five children and staff; medicines are left to the school nurse and school policy.
+  sources:
+  - name: 'Family Doctor (AAFP): What do I need in my first aid kit?'
+    url: https://familydoctor.org/what-do-i-need-in-my-first-aid-kit/
+  - name: 'MedlinePlus: First aid'
+    url: https://medlineplus.gov/firstaid.html
+  items:
+  - name: Adhesive bandages, assorted sizes
+    qty: 2
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Sterile gauze pads, 4 x 4 inch
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 60
+  - name: Medical adhesive tape
+    qty: 1
+    unit: roll
+    category: Bandages
+    shelf_months: 36
+  - name: Elastic bandage wrap
+    qty: 1
+    unit: each
+    category: Bandages
+    shelf_months: 36
+  - name: Triangular bandage
+    qty: 1
+    unit: each
+    category: Bandages
+    notes: Can be used as a sling
+    never_expires: true
+  - name: Large absorbent trauma pad
+    qty: 1
+    unit: each
+    category: Wound care
+    shelf_months: 60
+  - name: Antiseptic wipes
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Sterile saline eyewash
+    qty: 1
+    unit: bottle
+    category: Wound care
+    notes: Replace once opened or past the date
+    shelf_months: 24
+  - name: Instant cold pack
+    qty: 6
+    unit: each
+    category: Wound care
+    notes: Single use; replace after using
+    shelf_months: 36
+  - name: Small scissors
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Tweezers
+    qty: 1
+    unit: each
+    category: Tools
+    notes: For splinters and ticks
+    never_expires: true
+  - name: Disposable gloves, non-latex
+    qty: 6
+    unit: pair
+    category: Protection
+    notes: Non-latex in case of latex allergy
+    shelf_months: 36
+  - name: Digital thermometer
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Keep spare batteries; avoid mercury types
+    never_expires: true
+  - name: Alcohol-based hand sanitizer
+    qty: 1
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+  - name: Tissues
+    qty: 2
+    unit: box
+    category: Hygiene
+  - name: First aid guide
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Check it covers the kit's contents
+    never_expires: true
+  - name: Student health and emergency contact list
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Keep private; share only with staff who need it
+    never_expires: true
+  - name: Epinephrine auto-injector
+    qty: 2
+    unit: each
+    category: Medicine
+    notes: If prescribed; kept by the school nurse per school policy
+- id: first-aid-baby-child
+  name: Baby and child first aid kit
+  group: First aid
+  situation: baby child
+  icon: balloon-heart
+  description: A first aid kit for one household with a baby or young children, kept out of children's reach.
+  sources:
+  - name: 'HealthyChildren.org (AAP): Family disaster supplies list'
+    url: https://www.healthychildren.org/English/safety-prevention/at-home/Pages/Family-Disaster-Supplies-List.aspx
+  - name: 'HealthyChildren.org (AAP): Cough and cold survival kit'
+    url: https://www.healthychildren.org/English/health-issues/conditions/chest-lungs/Pages/cough-and-cold-survival-kit-top-symptom-relief-essentials-for-families.aspx
+  - name: 'Family Doctor (AAFP): What do I need in my first aid kit?'
+    url: https://familydoctor.org/what-do-i-need-in-my-first-aid-kit/
+  items:
+  - name: Adhesive bandages, child sizes
+    qty: 2
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Sterile gauze pads, 4 x 4 inch
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 60
+  - name: Roller gauze bandage
+    qty: 1
+    unit: roll
+    category: Bandages
+    shelf_months: 60
+  - name: Medical adhesive tape
+    qty: 1
+    unit: roll
+    category: Bandages
+    shelf_months: 36
+  - name: Elastic bandage wrap
+    qty: 1
+    unit: each
+    category: Bandages
+    shelf_months: 36
+  - name: Antiseptic wipes
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Antibiotic ointment, single-use packets
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Instant cold pack
+    qty: 3
+    unit: each
+    category: Wound care
+    notes: Single use; replace after using
+    shelf_months: 36
+  - name: Small scissors
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Tweezers
+    qty: 1
+    unit: each
+    category: Tools
+    notes: For splinters and ticks
+    never_expires: true
+  - name: Disposable gloves, non-latex
+    qty: 4
+    unit: pair
+    category: Protection
+    notes: Non-latex in case of latex allergy
+    shelf_months: 36
+  - name: Digital thermometer
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Digital only; ask your pediatrician which type suits your child's age
+    never_expires: true
+  - name: Bulb syringe or nasal aspirator
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Saline nose drops or spray
+    qty: 1
+    unit: bottle
+    category: Medicine
+    notes: Check the label for the child's age
+    shelf_months: 24
+  - name: Petroleum jelly
+    qty: 1
+    unit: tub
+    category: Comfort
+    shelf_months: 36
+  - name: Children's pain and fever reliever
+    qty: 1
+    unit: bottle
+    category: Medicine
+    notes: Children's forms only, never aspirin; ask your pediatrician
+    shelf_months: 24
+  - name: Oral rehydration solution
+    qty: 1
+    unit: bottle
+    category: Medicine
+    notes: Ask your pediatrician
+    shelf_months: 24
+  - name: Pediatrician and poison control numbers
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Keep them on the fridge and in your phone
+    never_expires: true
+  - name: First aid guide
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Check it covers the kit's contents
+    never_expires: true
+- id: first-aid-pet
+  name: Pet first aid kit
+  group: First aid
+  situation: pet
+  icon: heart-half
+  description: A first aid kit for one dog or cat with a few days of supplies; ask your veterinarian to review it and use no human medicines.
+  sources:
+  - name: 'ASPCA: Disaster preparedness'
+    url: https://www.aspca.org/pet-care/general-pet-care/disaster-preparedness
+  - name: 'Ready.gov: Pets'
+    url: https://www.ready.gov/pets
+  items:
+  - name: Pet first aid guide
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Ask your veterinarian which guide they recommend
+    never_expires: true
+  - name: Sterile gauze pads, 4 x 4 inch
+    qty: 2
+    unit: box
+    category: Wound care
+    shelf_months: 60
+  - name: Roller gauze bandage
+    qty: 2
+    unit: roll
+    category: Bandages
+    shelf_months: 60
+  - name: Self-cling bandage wrap
+    qty: 2
+    unit: roll
+    category: Bandages
+    shelf_months: 36
+  - name: Medical adhesive tape
+    qty: 1
+    unit: roll
+    category: Bandages
+    shelf_months: 36
+  - name: Blunt-tip scissors
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Tweezers
+    qty: 1
+    unit: each
+    category: Tools
+    notes: For splinters and ticks
+    never_expires: true
+  - name: Disposable gloves, non-latex
+    qty: 3
+    unit: pair
+    category: Protection
+    notes: Non-latex in case of latex allergy
+    shelf_months: 36
+  - name: Towel
+    qty: 2
+    unit: each
+    category: Comfort
+    never_expires: true
+  - name: Digital pet thermometer
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Ask your veterinarian before using it
+    never_expires: true
+  - name: Pet medicines
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed by your veterinarian; keep about two weeks in a waterproof container
+  - name: Copies of vaccine and medical records
+    qty: 1
+    unit: set
+    category: Documents
+    notes: Waterproof container and a digital copy
+    never_expires: true
+  - name: Veterinarian and emergency clinic numbers
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+  - name: Pet food
+    qty: 1
+    unit: pack
+    category: Food
+    notes: About 7 to 10 days; rotate about every two months
+    shelf_months: 2
+  - name: Spare collar with ID tag
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Spare leash or harness
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Carrier or crate
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Photo of you with your pet
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Helps prove ownership if you are separated
+    never_expires: true
+  - name: Drinking water
+    qty: 2
+    unit: gallon
+    category: Water
+    notes: Plus a bowl; about a week of water for each pet
+    shelf_months: 12
+  - name: Waste bags or litter
+    qty: 1
+    unit: pack
+    category: Hygiene
+- id: go-bag-72
+  name: 72-hour go bag
+  group: Emergencies
+  situation: 72 hours
+  icon: backpack
+  description: Supplies to carry out the door for three days for a household of about four people.
+  sources:
+  - name: 'Ready.gov: Build a Kit'
+    url: https://www.ready.gov/kit
+  - name: 'HealthyChildren.org (AAP): Family disaster supplies list'
+    url: https://www.healthychildren.org/English/safety-prevention/at-home/Pages/Family-Disaster-Supplies-List.aspx
+  items:
+  - name: Drinking water
+    qty: 12
+    unit: gallon
+    category: Water
+    notes: One gallon per person per day
+    shelf_months: 12
+  - name: Canned ready-to-eat food
+    qty: 12
+    unit: can
+    category: Food
+    notes: Choose foods you will eat; check dates
+    shelf_months: 24
+  - name: Protein or energy bars
+    qty: 12
+    unit: each
+    category: Food
+    shelf_months: 12
+  - name: Manual can opener
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Flashlight
+    qty: 4
+    unit: each
+    category: Light and power
+    never_expires: true
+  - name: Spare batteries
+    qty: 2
+    unit: pack
+    category: Light and power
+    notes: Store separately from devices
+    shelf_months: 60
+  - name: Battery or hand-crank radio
+    qty: 1
+    unit: each
+    category: Light and power
+    notes: Weather radio is a good choice
+    never_expires: true
+  - name: Portable phone charger
+    qty: 2
+    unit: each
+    category: Light and power
+    notes: Recharge every few months
+    never_expires: true
+  - name: Whistle
+    qty: 4
+    unit: each
+    category: Tools
+    notes: To signal for help
+    never_expires: true
+  - name: First aid kit
+    qty: 1
+    unit: each
+    category: Bandages
+    notes: See the home first aid kit for contents
+  - name: Prescription medicines
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed; a few days to two weeks, with a list
+  - name: N95 respirator
+    qty: 4
+    unit: each
+    category: Protection
+    notes: NIOSH-approved; fit must be snug; not made in sizes for young children
+    shelf_months: 36
+  - name: Alcohol-based hand sanitizer
+    qty: 2
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+  - name: Moist towelettes
+    qty: 2
+    unit: pack
+    category: Hygiene
+    shelf_months: 24
+  - name: Garbage bags
+    qty: 1
+    unit: box
+    category: Hygiene
+  - name: Soap
+    qty: 2
+    unit: bar
+    category: Hygiene
+  - name: Feminine hygiene products
+    qty: 1
+    unit: pack
+    category: Hygiene
+  - name: Multi-tool or pliers
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Duct tape
+    qty: 1
+    unit: roll
+    category: Tools
+    never_expires: true
+  - name: Emergency thermal blanket
+    qty: 4
+    unit: each
+    category: Warmth
+    never_expires: true
+  - name: Change of clothing
+    qty: 4
+    unit: set
+    category: Warmth
+    notes: Match the season
+    never_expires: true
+  - name: Copies of ID, insurance and key documents
+    qty: 1
+    unit: set
+    category: Documents
+    notes: Keep in a waterproof container and a password-protected digital copy
+    never_expires: true
+  - name: Cash in small bills
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+  - name: Paper map of the area
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+- id: shelter-home-2wk
+  name: Shelter at home, two weeks
+  group: Emergencies
+  situation: shelter
+  icon: house-door
+  description: Two weeks of supplies for a household of about four people staying at home.
+  sources:
+  - name: 'Ready.gov: Build a Kit'
+    url: https://www.ready.gov/kit
+  - name: 'Ready.gov: Shelter in place'
+    url: https://www.ready.gov/shelter
+  - name: 'Ready.gov: Water'
+    url: https://www.ready.gov/water
+  items:
+  - name: Drinking water
+    qty: 56
+    unit: gallon
+    category: Water
+    notes: One gallon per person per day
+    shelf_months: 12
+  - name: Canned ready-to-eat food
+    qty: 56
+    unit: can
+    category: Food
+    notes: Choose foods you will eat; check dates
+    shelf_months: 24
+  - name: Protein or energy bars
+    qty: 28
+    unit: each
+    category: Food
+    shelf_months: 12
+  - name: Dry cereal or granola
+    qty: 8
+    unit: box
+    category: Food
+    shelf_months: 12
+  - name: Peanut butter
+    qty: 4
+    unit: jar
+    category: Food
+    shelf_months: 12
+  - name: Dried fruit
+    qty: 8
+    unit: bag
+    category: Food
+    shelf_months: 12
+  - name: Shelf-stable milk
+    qty: 12
+    unit: carton
+    category: Food
+    shelf_months: 12
+  - name: Manual can opener
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Flashlight
+    qty: 4
+    unit: each
+    category: Light and power
+    never_expires: true
+  - name: Battery lantern
+    qty: 2
+    unit: each
+    category: Light and power
+    notes: Safer than candles
+    never_expires: true
+  - name: Spare batteries
+    qty: 4
+    unit: pack
+    category: Light and power
+    notes: Store separately from devices
+    shelf_months: 60
+  - name: Battery or hand-crank radio
+    qty: 1
+    unit: each
+    category: Light and power
+    notes: Weather radio is a good choice
+    never_expires: true
+  - name: Portable phone charger
+    qty: 2
+    unit: each
+    category: Light and power
+    notes: Recharge every few months
+    never_expires: true
+  - name: First aid kit
+    qty: 1
+    unit: each
+    category: Bandages
+    notes: See the home first aid kit for contents
+  - name: Prescription medicines
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed; ask about extra refills in advance
+  - name: Heavy-duty garbage bags
+    qty: 2
+    unit: box
+    category: Hygiene
+  - name: Toilet paper
+    qty: 16
+    unit: roll
+    category: Hygiene
+  - name: Soap
+    qty: 4
+    unit: bar
+    category: Hygiene
+  - name: Alcohol-based hand sanitizer
+    qty: 3
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+  - name: Moist towelettes
+    qty: 4
+    unit: pack
+    category: Hygiene
+    shelf_months: 24
+  - name: Feminine hygiene products
+    qty: 1
+    unit: pack
+    category: Hygiene
+  - name: Plastic sheeting
+    qty: 1
+    unit: roll
+    category: Tools
+    never_expires: true
+  - name: Duct tape
+    qty: 2
+    unit: roll
+    category: Tools
+    never_expires: true
+  - name: Wrench or pliers for utilities
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Ask your utility company how to use it
+    never_expires: true
+  - name: Fire extinguisher
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Check the pressure gauge
+  - name: Warm blanket
+    qty: 4
+    unit: each
+    category: Warmth
+    never_expires: true
+  - name: Copies of ID, insurance and key documents
+    qty: 1
+    unit: set
+    category: Documents
+    notes: Keep in a waterproof container and a password-protected digital copy
+    never_expires: true
+  - name: Cash in small bills
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+- id: power-outage
+  name: Power outage kit
+  group: Emergencies
+  situation: power outage
+  icon: lightning-charge
+  description: Supplies for a few days without power for a household of about four people.
+  sources:
+  - name: 'Ready.gov: Power outages'
+    url: https://www.ready.gov/power-outages
+  - name: 'CDC: Protect yourself during a power outage'
+    url: https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-during-a-power-outage.html
+  - name: 'Ready.gov: Build a Kit'
+    url: https://www.ready.gov/kit
+  items:
+  - name: Flashlight
+    qty: 4
+    unit: each
+    category: Light and power
+    never_expires: true
+  - name: Battery lantern
+    qty: 2
+    unit: each
+    category: Light and power
+    notes: Safer than candles
+    never_expires: true
+  - name: Spare batteries
+    qty: 4
+    unit: pack
+    category: Light and power
+    notes: Store separately from devices
+    shelf_months: 60
+  - name: Battery or hand-crank radio
+    qty: 1
+    unit: each
+    category: Light and power
+    notes: Weather radio is a good choice
+    never_expires: true
+  - name: Portable phone charger
+    qty: 2
+    unit: each
+    category: Light and power
+    notes: Recharge every few months
+    never_expires: true
+  - name: Battery-backup carbon monoxide detector
+    qty: 1
+    unit: each
+    category: Protection
+    notes: Test it regularly; never run a generator or grill indoors
+  - name: Drinking water
+    qty: 12
+    unit: gallon
+    category: Water
+    notes: One gallon per person per day
+    shelf_months: 12
+  - name: Canned ready-to-eat food
+    qty: 12
+    unit: can
+    category: Food
+    notes: Choose foods you will eat; check dates
+    shelf_months: 24
+  - name: Protein or energy bars
+    qty: 12
+    unit: each
+    category: Food
+    shelf_months: 12
+  - name: Manual can opener
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Cooler
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Reusable ice packs
+    qty: 4
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Appliance thermometer
+    qty: 2
+    unit: each
+    category: Tools
+    notes: Keep one in the fridge and one in the freezer
+    never_expires: true
+  - name: Insulated bag for refrigerated medicine
+    qty: 1
+    unit: each
+    category: Tools
+    notes: If prescribed; ask your pharmacist how long it can be stored warm
+    never_expires: true
+  - name: Warm blanket
+    qty: 4
+    unit: each
+    category: Warmth
+    never_expires: true
+  - name: Warm hat and gloves
+    qty: 4
+    unit: set
+    category: Warmth
+    never_expires: true
+  - name: Fire extinguisher
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Check the pressure gauge
+  - name: Cash in small bills
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+- id: winter-car
+  name: Winter car kit
+  group: Emergencies
+  situation: winter car
+  icon: snow2
+  description: Supplies for one vehicle in winter weather.
+  sources:
+  - name: 'Ready.gov: Winter weather'
+    url: https://www.ready.gov/winter-weather
+  - name: 'Ready.gov: Car safety'
+    url: https://www.ready.gov/car
+  - name: 'Ready.gov: Build a Kit'
+    url: https://www.ready.gov/kit
+  items:
+  - name: Jumper cables
+    qty: 1
+    unit: set
+    category: Tools
+    never_expires: true
+  - name: Flares or reflective triangle
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Ice scraper
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Small folding shovel
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Sand or cat litter for traction
+    qty: 1
+    unit: bag
+    category: Tools
+    never_expires: true
+  - name: Flashlight
+    qty: 1
+    unit: each
+    category: Light and power
+    never_expires: true
+  - name: Spare batteries
+    qty: 1
+    unit: pack
+    category: Light and power
+    notes: Store separately from devices
+    shelf_months: 60
+  - name: Car phone charger
+    qty: 1
+    unit: each
+    category: Light and power
+    never_expires: true
+  - name: Warm blanket
+    qty: 2
+    unit: each
+    category: Warmth
+    never_expires: true
+  - name: Warm hat and gloves
+    qty: 2
+    unit: set
+    category: Warmth
+    never_expires: true
+  - name: Hand warmers
+    qty: 4
+    unit: pair
+    category: Warmth
+    shelf_months: 36
+  - name: Extra warm clothing
+    qty: 1
+    unit: set
+    category: Warmth
+    notes: Layers, dry socks
+    never_expires: true
+  - name: Drinking water
+    qty: 2
+    unit: gallon
+    category: Water
+    notes: Bottled; keep from freezing solid
+    shelf_months: 12
+  - name: Non-perishable snacks
+    qty: 1
+    unit: bag
+    category: Food
+    shelf_months: 12
+  - name: Paper map of the area
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+  - name: Car first aid kit
+    qty: 1
+    unit: each
+    category: Bandages
+    notes: See the home first aid kit for contents
+  - name: Emergency thermal blanket
+    qty: 2
+    unit: each
+    category: Warmth
+    never_expires: true
+- id: wildfire-evac
+  name: Wildfire evacuation kit
+  group: Emergencies
+  situation: wildfire
+  icon: fire
+  description: A go bag and smoke protection for a household of about four people leaving quickly.
+  sources:
+  - name: 'Ready.gov: Wildfires'
+    url: https://www.ready.gov/wildfires
+  - name: 'CDC: Wildfire safety'
+    url: https://www.cdc.gov/wildfires/safety/how-to-safely-stay-safe-during-a-wildfire.html
+  - name: 'Ready.gov: Build a Kit'
+    url: https://www.ready.gov/kit
+  items:
+  - name: N95 respirator
+    qty: 4
+    unit: each
+    category: Protection
+    notes: NIOSH-approved; fit must be snug; not made in sizes for young children
+    shelf_months: 36
+  - name: High-efficiency furnace filter, MERV 13 or higher
+    qty: 2
+    unit: each
+    category: Protection
+    notes: Check that your system can use it
+  - name: Portable air cleaner
+    qty: 1
+    unit: each
+    category: Protection
+    notes: Choose one that does not make ozone
+    never_expires: true
+  - name: Portable phone charger
+    qty: 2
+    unit: each
+    category: Light and power
+    notes: Recharge every few months
+    never_expires: true
+  - name: Car phone charger
+    qty: 1
+    unit: each
+    category: Light and power
+    never_expires: true
+  - name: Copies of ID, insurance and key documents
+    qty: 1
+    unit: set
+    category: Documents
+    notes: Keep in a waterproof container and a password-protected digital copy
+    never_expires: true
+  - name: Cash in small bills
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+  - name: Drinking water
+    qty: 12
+    unit: gallon
+    category: Water
+    notes: One gallon per person per day
+    shelf_months: 12
+  - name: Canned ready-to-eat food
+    qty: 8
+    unit: can
+    category: Food
+    notes: Choose foods you will eat; check dates
+    shelf_months: 24
+  - name: Protein or energy bars
+    qty: 12
+    unit: each
+    category: Food
+    shelf_months: 12
+  - name: First aid kit
+    qty: 1
+    unit: each
+    category: Bandages
+    notes: See the home first aid kit for contents
+  - name: Flashlight
+    qty: 4
+    unit: each
+    category: Light and power
+    never_expires: true
+  - name: Battery or hand-crank radio
+    qty: 1
+    unit: each
+    category: Light and power
+    notes: Weather radio is a good choice
+    never_expires: true
+  - name: Spare batteries
+    qty: 2
+    unit: pack
+    category: Light and power
+    notes: Store separately from devices
+    shelf_months: 60
+  - name: Prescription medicines
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed; keep with the go bag
+  - name: Change of clothing
+    qty: 4
+    unit: set
+    category: Warmth
+    notes: Match the season
+    never_expires: true
+  - name: Sturdy shoes
+    qty: 4
+    unit: pair
+    category: Warmth
+    never_expires: true
+  - name: Resealable bags
+    qty: 1
+    unit: box
+    category: Hygiene
+  - name: Paper map of the area
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+  - name: Alcohol-based hand sanitizer
+    qty: 1
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+- id: flood
+  name: Flood kit
+  group: Emergencies
+  situation: flood
+  icon: water
+  description: Supplies for a flood and the cleanup afterward, for a household of about four people.
+  sources:
+  - name: 'Ready.gov: Floods'
+    url: https://www.ready.gov/floods
+  - name: 'CDC: Floodwater safety'
+    url: https://www.cdc.gov/floods/safety/floodwater-after-a-disaster-or-emergency-safety.html
+  - name: 'CDC: Shopping list for cleaning mold after a flood'
+    url: https://www.cdc.gov/mold-health/communication-resources/shopping-list-for-cleaning-mold.html
+  items:
+  - name: Drinking water
+    qty: 12
+    unit: gallon
+    category: Water
+    notes: One gallon per person per day
+    shelf_months: 12
+  - name: Canned ready-to-eat food
+    qty: 12
+    unit: can
+    category: Food
+    notes: Choose foods you will eat; check dates
+    shelf_months: 24
+  - name: Protein or energy bars
+    qty: 12
+    unit: each
+    category: Food
+    shelf_months: 12
+  - name: Manual can opener
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Flashlight
+    qty: 4
+    unit: each
+    category: Light and power
+    never_expires: true
+  - name: Spare batteries
+    qty: 2
+    unit: pack
+    category: Light and power
+    notes: Store separately from devices
+    shelf_months: 60
+  - name: Battery or hand-crank radio
+    qty: 1
+    unit: each
+    category: Light and power
+    notes: Weather radio is a good choice
+    never_expires: true
+  - name: Portable phone charger
+    qty: 2
+    unit: each
+    category: Light and power
+    notes: Recharge every few months
+    never_expires: true
+  - name: First aid kit
+    qty: 1
+    unit: each
+    category: Bandages
+    notes: See the home first aid kit for contents
+  - name: Waterproof adhesive bandages
+    qty: 1
+    unit: box
+    category: Bandages
+    shelf_months: 36
+  - name: Waterproof document container
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Also keep password-protected digital copies
+    never_expires: true
+  - name: Waterproof rubber boots
+    qty: 4
+    unit: pair
+    category: Protection
+    never_expires: true
+  - name: Heavy waterproof gloves
+    qty: 4
+    unit: pair
+    category: Protection
+    notes: Rubber or plastic
+    never_expires: true
+  - name: Safety goggles
+    qty: 4
+    unit: each
+    category: Protection
+    never_expires: true
+  - name: N95 respirator
+    qty: 4
+    unit: each
+    category: Protection
+    notes: NIOSH-approved; fit must be snug; not made in sizes for young children
+    shelf_months: 36
+  - name: Bucket
+    qty: 2
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Stiff-bristled brush
+    qty: 2
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Dish soap
+    qty: 1
+    unit: bottle
+    category: Hygiene
+  - name: Unscented household bleach
+    qty: 1
+    unit: bottle
+    category: Hygiene
+    notes: Keep away from children; never mix with other cleaners
+    shelf_months: 12
+  - name: Heavy-duty garbage bags
+    qty: 2
+    unit: box
+    category: Hygiene
+  - name: Cheap towels
+    qty: 8
+    unit: each
+    category: Hygiene
+    never_expires: true
+  - name: Paper towels
+    qty: 4
+    unit: roll
+    category: Hygiene
+  - name: Resealable bags
+    qty: 1
+    unit: box
+    category: Hygiene
+  - name: Alcohol-based hand sanitizer
+    qty: 2
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+  - name: Moist towelettes
+    qty: 2
+    unit: pack
+    category: Hygiene
+    shelf_months: 24
+- id: earthquake
+  name: Earthquake kit
+  group: Emergencies
+  situation: earthquake
+  icon: tsunami
+  description: Supplies kept where you can reach them after shaking stops, for a household of about four people.
+  sources:
+  - name: 'Ready.gov: Earthquakes'
+    url: https://www.ready.gov/earthquakes
+  - name: 'Ready.gov: Build a Kit'
+    url: https://www.ready.gov/kit
+  items:
+  - name: Drinking water
+    qty: 12
+    unit: gallon
+    category: Water
+    notes: One gallon per person per day
+    shelf_months: 12
+  - name: Canned ready-to-eat food
+    qty: 12
+    unit: can
+    category: Food
+    notes: Choose foods you will eat; check dates
+    shelf_months: 24
+  - name: Protein or energy bars
+    qty: 12
+    unit: each
+    category: Food
+    shelf_months: 12
+  - name: Manual can opener
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Flashlight
+    qty: 4
+    unit: each
+    category: Light and power
+    never_expires: true
+  - name: Spare batteries
+    qty: 2
+    unit: pack
+    category: Light and power
+    notes: Store separately from devices
+    shelf_months: 60
+  - name: Battery or hand-crank radio
+    qty: 1
+    unit: each
+    category: Light and power
+    notes: Weather radio is a good choice
+    never_expires: true
+  - name: Portable phone charger
+    qty: 2
+    unit: each
+    category: Light and power
+    notes: Recharge every few months
+    never_expires: true
+  - name: Whistle
+    qty: 4
+    unit: each
+    category: Tools
+    notes: To signal for help
+    never_expires: true
+  - name: Fire extinguisher
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Check the pressure gauge
+  - name: First aid kit
+    qty: 1
+    unit: each
+    category: Bandages
+    notes: See the home first aid kit for contents
+  - name: Sturdy shoes
+    qty: 4
+    unit: pair
+    category: Warmth
+    notes: Keep next to each bed
+    never_expires: true
+  - name: Heavy work gloves
+    qty: 4
+    unit: pair
+    category: Protection
+    never_expires: true
+  - name: N95 respirator
+    qty: 4
+    unit: each
+    category: Protection
+    notes: NIOSH-approved; fit must be snug; not made in sizes for young children
+    shelf_months: 36
+  - name: Wrench or pliers for utilities
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Ask your utility company how to use it
+    never_expires: true
+  - name: Multi-tool or pliers
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Prescription medicines
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed; a few days at least
+  - name: Alcohol-based hand sanitizer
+    qty: 2
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+  - name: Garbage bags
+    qty: 1
+    unit: box
+    category: Hygiene
+  - name: Warm blanket
+    qty: 4
+    unit: each
+    category: Warmth
+    never_expires: true
+  - name: Copies of ID, insurance and key documents
+    qty: 1
+    unit: set
+    category: Documents
+    notes: Keep in a waterproof container and a password-protected digital copy
+    never_expires: true
+  - name: Cash in small bills
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+- id: bleeding-control
+  name: Bleeding control kit
+  group: Emergencies
+  situation: bleeding
+  icon: bandaid
+  description: A small kit for one home or vehicle for stopping serious bleeding until help arrives; training matters more than the supplies.
+  sources:
+  - name: 'American College of Surgeons: Stop the Bleed kit items'
+    url: https://www.facs.org/media-center/press-releases/2022/stb-vendor-012022/
+  - name: 'Stop the Bleed: Training'
+    url: https://www.stopthebleed.org/training/
+  items:
+  - name: Tourniquet
+    qty: 2
+    unit: each
+    category: Wound care
+    notes: Take a Stop the Bleed class to learn how to use it
+  - name: Hemostatic gauze
+    qty: 2
+    unit: each
+    category: Wound care
+    notes: Take a Stop the Bleed class to learn how to use it
+    shelf_months: 36
+  - name: Plain wound-packing gauze
+    qty: 2
+    unit: roll
+    category: Wound care
+    shelf_months: 60
+  - name: Pressure bandage
+    qty: 2
+    unit: each
+    category: Bandages
+    shelf_months: 60
+  - name: Large absorbent trauma pad
+    qty: 2
+    unit: each
+    category: Wound care
+    shelf_months: 60
+  - name: Disposable gloves, non-latex
+    qty: 4
+    unit: pair
+    category: Protection
+    notes: Non-latex in case of latex allergy
+    shelf_months: 36
+  - name: Trauma shears
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Face masks
+    qty: 1
+    unit: box
+    category: Protection
+    notes: Surgical masks
+    shelf_months: 36
+  - name: Emergency thermal blanket
+    qty: 1
+    unit: each
+    category: Warmth
+    never_expires: true
+  - name: Permanent marker
+    qty: 1
+    unit: each
+    category: Tools
+    notes: For writing the time on the bandage or limb
+    never_expires: true
+  - name: Instruction booklet
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Take a Stop the Bleed class
+    never_expires: true
+- id: burns
+  name: Burns kit
+  group: Emergencies
+  situation: burns
+  icon: thermometer-half
+  description: A small kit for minor burns for one household of about four people; serious burns need emergency care.
+  sources:
+  - name: 'Family Doctor (AAFP): What do I need in my first aid kit?'
+    url: https://familydoctor.org/what-do-i-need-in-my-first-aid-kit/
+  - name: 'MedlinePlus: First aid'
+    url: https://medlineplus.gov/firstaid.html
+  - name: 'CDC Yellow Book: Travel health kits'
+    url: https://www.cdc.gov/yellow-book/hcp/preparing-international-travelers/travel-health-kits.html
+  items:
+  - name: Sterile burn dressing
+    qty: 4
+    unit: each
+    category: Wound care
+    shelf_months: 36
+  - name: Non-stick sterile pads
+    qty: 2
+    unit: box
+    category: Wound care
+    shelf_months: 60
+  - name: Roller gauze bandage
+    qty: 2
+    unit: roll
+    category: Bandages
+    shelf_months: 60
+  - name: Medical adhesive tape
+    qty: 1
+    unit: roll
+    category: Bandages
+    shelf_months: 36
+  - name: Sterile gauze pads, 4 x 4 inch
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 60
+  - name: Sterile saline eyewash
+    qty: 1
+    unit: bottle
+    category: Wound care
+    notes: Replace once opened or past the date
+    shelf_months: 24
+  - name: Antibiotic ointment, single-use packets
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Aloe vera gel
+    qty: 1
+    unit: tube
+    category: Comfort
+    shelf_months: 24
+  - name: Pain and fever reliever
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Disposable gloves, non-latex
+    qty: 4
+    unit: pair
+    category: Protection
+    notes: Non-latex in case of latex allergy
+    shelf_months: 36
+  - name: Small scissors
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Emergency contact and medical information card
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Include emergency and poison control numbers
+    never_expires: true
+- id: cold-flu
+  name: Cold and flu kit
+  group: Everyday health
+  situation: cold flu
+  icon: thermometer
+  description: A sick-day kit for one household of about four people with a place to rest away from others.
+  sources:
+  - name: 'CDC: Common colds'
+    url: https://www.cdc.gov/antibiotic-use/colds.html
+  - name: 'CDC archive: Setting up a sick room'
+    url: https://archive.cdc.gov/www_cdc_gov/h1n1flu/homecare/sickroom.htm
+  - name: 'HealthyChildren.org (AAP): Cough and cold survival kit'
+    url: https://www.healthychildren.org/English/health-issues/conditions/chest-lungs/Pages/cough-and-cold-survival-kit-top-symptom-relief-essentials-for-families.aspx
+  items:
+  - name: Digital thermometer
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Keep spare batteries; avoid mercury types
+    never_expires: true
+  - name: Tissues
+    qty: 4
+    unit: box
+    category: Hygiene
+  - name: Alcohol-based hand sanitizer
+    qty: 2
+    unit: bottle
+    category: Hygiene
+    shelf_months: 36
+  - name: Lidded trash can with liners
+    qty: 1
+    unit: each
+    category: Hygiene
+    never_expires: true
+  - name: Face masks
+    qty: 1
+    unit: box
+    category: Protection
+    shelf_months: 36
+  - name: Saline nose drops or spray
+    qty: 2
+    unit: bottle
+    category: Medicine
+    notes: Check the label for the age
+    shelf_months: 24
+  - name: Bulb syringe or nasal aspirator
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Petroleum jelly
+    qty: 1
+    unit: tub
+    category: Comfort
+    notes: For raw skin under the nose
+    shelf_months: 36
+  - name: Cool-mist humidifier
+    qty: 1
+    unit: each
+    category: Comfort
+    notes: Keep it clean
+    never_expires: true
+  - name: Honey
+    qty: 1
+    unit: jar
+    category: Food
+    notes: Never for babies under 12 months
+    shelf_months: 24
+  - name: Throat lozenges
+    qty: 1
+    unit: bag
+    category: Comfort
+    notes: Not for children under 4
+    shelf_months: 24
+  - name: Pain and fever reliever
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Children's pain and fever reliever
+    qty: 1
+    unit: bottle
+    category: Medicine
+    notes: Children's forms only, never aspirin; ask your pediatrician
+    shelf_months: 24
+  - name: Oral rehydration salts
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the package directions
+    shelf_months: 24
+  - name: Cup with a straw
+    qty: 2
+    unit: each
+    category: Comfort
+    never_expires: true
+  - name: Soup and tea
+    qty: 2
+    unit: pack
+    category: Food
+    shelf_months: 12
+  - name: Disinfecting wipes
+    qty: 1
+    unit: pack
+    category: Hygiene
+    shelf_months: 24
+  - name: Notepad and pen
+    qty: 1
+    unit: each
+    category: Documents
+    notes: To log medicines and times
+    never_expires: true
+- id: allergy
+  name: Allergy kit
+  group: Everyday health
+  situation: allergy
+  icon: flower1
+  description: A kit for one person with known allergies, carried at home and in a bag.
+  sources:
+  - name: 'Family Doctor (AAFP): What do I need in my first aid kit?'
+    url: https://familydoctor.org/what-do-i-need-in-my-first-aid-kit/
+  - name: 'CDC Yellow Book: Travel health kits'
+    url: https://www.cdc.gov/yellow-book/hcp/preparing-international-travelers/travel-health-kits.html
+  items:
+  - name: Epinephrine auto-injector
+    qty: 2
+    unit: each
+    category: Medicine
+    notes: If prescribed; often prescribed in pairs, so ask your doctor
+    shelf_months: 24
+  - name: Inhaler
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed
+  - name: Antihistamine tablets
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Hydrocortisone cream
+    qty: 1
+    unit: tube
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Calamine lotion
+    qty: 1
+    unit: bottle
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Saline nose spray
+    qty: 1
+    unit: bottle
+    category: Medicine
+    shelf_months: 24
+  - name: Sterile saline eyewash
+    qty: 1
+    unit: bottle
+    category: Wound care
+    notes: Replace once opened or past the date
+    shelf_months: 24
+  - name: Tissues
+    qty: 2
+    unit: box
+    category: Hygiene
+  - name: Moist towelettes
+    qty: 1
+    unit: pack
+    category: Hygiene
+    shelf_months: 24
+  - name: Written allergy action plan
+    qty: 1
+    unit: each
+    category: Documents
+    notes: From your doctor; keep copies in the bag and at home
+    never_expires: true
+  - name: Medical ID bracelet or card
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+  - name: Insulated case for auto-injector
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Protects it from heat and cold
+    never_expires: true
+  - name: Emergency contact and medical information card
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Include allergies and regular medicines
+    never_expires: true
+- id: diabetes
+  name: Diabetes supplies kit
+  group: Everyday health
+  situation: diabetes
+  icon: droplet-half
+  description: A one to two week emergency kit for one person with diabetes, kept in a waterproof container.
+  sources:
+  - name: 'CDC: Diabetes care during emergencies'
+    url: https://www.cdc.gov/diabetes/articles/diabetes-care-emergencies.html
+  - name: 'CDC: Protect yourself during a power outage'
+    url: https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-during-a-power-outage.html
+  items:
+  - name: Insulin
+    qty: 2
+    unit: vial
+    category: Medicine
+    notes: If prescribed; follow storage instructions on the label
+  - name: Syringes or pen needles
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: If prescribed; enough for every dose
+  - name: Oral diabetes medicines
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed
+  - name: Glucose meter
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Test strips
+    qty: 2
+    unit: box
+    category: Medicine
+    notes: Check the date on the vial
+    shelf_months: 18
+  - name: Lancets
+    qty: 1
+    unit: box
+    category: Tools
+    never_expires: true
+  - name: Lancing device
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Spare batteries for meter and pump
+    qty: 1
+    unit: pack
+    category: Light and power
+    shelf_months: 60
+  - name: Insulin pump supplies
+    qty: 1
+    unit: set
+    category: Medicine
+    notes: If you use a pump
+  - name: Glucagon kit
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed
+  - name: Ketone test strips
+    qty: 1
+    unit: box
+    category: Medicine
+    shelf_months: 12
+  - name: Alcohol wipes
+    qty: 1
+    unit: box
+    category: Wound care
+    shelf_months: 24
+  - name: Glucose tablets or fast-acting sugar
+    qty: 2
+    unit: bottle
+    category: Food
+    shelf_months: 24
+  - name: Sharps container
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Sealed, for used needles and lancets
+    never_expires: true
+  - name: Reusable ice packs
+    qty: 2
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Copies of prescriptions and pump settings
+    qty: 1
+    unit: set
+    category: Documents
+    notes: Medicine names, doses and times; pump model and serial number
+    never_expires: true
+  - name: Emergency contact and medical information card
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Doctor and pharmacy numbers, ID and insurance card
+    never_expires: true
+- id: daily-medication
+  name: Daily medication kit
+  group: Everyday health
+  situation: daily medication
+  icon: capsule
+  description: A kit for one person's regular medicines, with a few extra days kept for emergencies.
+  sources:
+  - name: 'FDA: Don''t be tempted to use expired medicines'
+    url: https://www.fda.gov/drugs/special-features/dont-be-tempted-use-expired-medicines
+  - name: 'Ready.gov: Individuals with access and functional needs'
+    url: https://www.ready.gov/individuals-access-functional-needs
+  - name: 'HealthyChildren.org (AAP): Family disaster supplies list'
+    url: https://www.healthychildren.org/English/safety-prevention/at-home/Pages/Family-Disaster-Supplies-List.aspx
+  items:
+  - name: Prescription medicines
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed; ask your pharmacist about keeping a few extra days
+  - name: Pill organizer
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Regular over-the-counter medicines
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Medication and allergy list
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Update when anything changes
+    never_expires: true
+  - name: Pharmacy and doctor contact list
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+  - name: Copies of insurance cards
+    qty: 1
+    unit: set
+    category: Documents
+    notes: Keep in a waterproof container and a password-protected digital copy
+    never_expires: true
+  - name: Reusable ice packs
+    qty: 2
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Insulated bag for cool medicines
+    qty: 1
+    unit: each
+    category: Tools
+    notes: If any medicine needs to stay cold
+    never_expires: true
+  - name: Spare eyeglasses
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Waterproof storage box
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Cool, dry place; avoid the bathroom
+    never_expires: true
+  - name: Pen and notepad
+    qty: 1
+    unit: each
+    category: Documents
+    notes: To log doses taken
+    never_expires: true
+- id: dental
+  name: Dental kit
+  group: Everyday health
+  situation: dental
+  icon: emoji-smile
+  description: A dental care kit for one household of about four people, with spares for travel.
+  sources:
+  - name: 'American Dental Association: Toothbrushes'
+    url: https://www.ada.org/resources/ada-library/oral-health-topics/toothbrushes
+  items:
+  - name: Soft toothbrush
+    qty: 4
+    unit: each
+    category: Hygiene
+    notes: Replace every three to four months or when frayed
+    shelf_months: 3
+  - name: Spare toothbrush
+    qty: 2
+    unit: each
+    category: Hygiene
+    notes: For travel or emergencies
+    shelf_months: 3
+  - name: Fluoride toothpaste
+    qty: 2
+    unit: tube
+    category: Hygiene
+    notes: ADA Seal if possible
+    shelf_months: 24
+  - name: Children's fluoride toothpaste
+    qty: 1
+    unit: tube
+    category: Hygiene
+    notes: Ask your dentist about the right amount for your child's age
+    shelf_months: 24
+  - name: Dental floss
+    qty: 2
+    unit: box
+    category: Hygiene
+    shelf_months: 36
+  - name: Interdental brushes
+    qty: 1
+    unit: pack
+    category: Hygiene
+    shelf_months: 36
+  - name: Mouth rinse
+    qty: 1
+    unit: bottle
+    category: Hygiene
+    notes: ADA Seal if possible
+    shelf_months: 24
+  - name: Denture cleaner and case
+    qty: 1
+    unit: each
+    category: Hygiene
+    notes: If you wear dentures
+    shelf_months: 24
+  - name: Retainer or night guard case
+    qty: 1
+    unit: each
+    category: Hygiene
+    notes: If used
+    never_expires: true
+  - name: Dentist and emergency dental number
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+- id: older-adult-care
+  name: Older adult care kit
+  group: Everyday health
+  situation: older adult
+  icon: person-heart
+  description: A kit for one older adult at home, covering medicines, vision and hearing, and powering equipment.
+  sources:
+  - name: 'Ready.gov: Older adults'
+    url: https://www.ready.gov/older-adults
+  - name: 'Ready.gov: Individuals with access and functional needs'
+    url: https://www.ready.gov/individuals-access-functional-needs
+  items:
+  - name: Prescription medicines
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed; keep at least a week extra and ask about advance refills
+  - name: Medication and allergy list
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Large print, with doses and allergies
+    never_expires: true
+  - name: Pain and fever reliever
+    qty: 1
+    unit: box
+    category: Medicine
+    notes: Follow the label; ask a pharmacist about interactions
+    shelf_months: 24
+  - name: Pill organizer
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Spare eyeglasses
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Spare hearing aid batteries
+    qty: 1
+    unit: pack
+    category: Light and power
+    shelf_months: 36
+  - name: Backup oxygen supply
+    qty: 1
+    unit: each
+    category: Medicine
+    notes: If prescribed
+  - name: Spare cane or walker
+    qty: 1
+    unit: each
+    category: Tools
+    notes: If used
+    never_expires: true
+  - name: List of medical device models and serial numbers
+    qty: 1
+    unit: each
+    category: Documents
+    never_expires: true
+  - name: Copies of insurance and Medicare cards
+    qty: 1
+    unit: set
+    category: Documents
+    notes: Keep in a waterproof container and a password-protected digital copy
+    never_expires: true
+  - name: Cooler
+    qty: 1
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Reusable ice packs
+    qty: 2
+    unit: each
+    category: Tools
+    never_expires: true
+  - name: Flashlight
+    qty: 1
+    unit: each
+    category: Light and power
+    never_expires: true
+  - name: Spare batteries
+    qty: 1
+    unit: pack
+    category: Light and power
+    notes: Store separately from devices
+    shelf_months: 60
+  - name: Portable phone charger
+    qty: 1
+    unit: each
+    category: Light and power
+    notes: Recharge every few months
+    never_expires: true
+  - name: Battery or hand-crank radio
+    qty: 1
+    unit: each
+    category: Light and power
+    notes: Weather radio with a text display if hard of hearing
+    never_expires: true
+  - name: Drinking water
+    qty: 7
+    unit: gallon
+    category: Water
+    notes: About a week for one person
+    shelf_months: 12
+  - name: Canned ready-to-eat food
+    qty: 14
+    unit: can
+    category: Food
+    notes: Choose foods you will eat; check dates
+    shelf_months: 24
+  - name: First aid kit
+    qty: 1
+    unit: each
+    category: Bandages
+    notes: See the home first aid kit for contents
+  - name: Digital thermometer
+    qty: 1
+    unit: each
+    category: Tools
+    notes: Keep spare batteries; avoid mercury types
+    never_expires: true
+  - name: Emergency contact and medical information card
+    qty: 1
+    unit: each
+    category: Documents
+    notes: Include a trusted contact who knows where the kit is
+    never_expires: true

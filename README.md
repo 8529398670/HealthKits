@@ -1,1 +1,58 @@
 # Health Kits
+
+Lists of what is in every kit you keep, from a first aid box to a wildfire go
+bag: how much is there, when it expires, how fast it gets used, and what to buy
+again. Built on the python-webserver template (Starlette, encrypted SQLite,
+link login, API keys, MCP, Docker).
+
+## Run it
+
+```bash
+scripts/run.sh          # sets up .venv, starts the server, prints the URL
+scripts/login.sh        # a login link for the owner
+docker/run.sh           # the same app in its container
+```
+
+For plain `http://localhost`, set `server.secure_cookies` to `false` in
+`config/config.yaml`. Every setting is described in `config/defaults.yaml`.
+
+## What it does
+
+- **Kits** start empty, from a starter kit, or from an import. A kit is private
+  to its maker until it is shared with chosen people, to look at or to change.
+- **Stock** is kept in lots, so two boxes with different dates are tracked
+  apart. Using an item takes from the lot that expires first.
+- **The use rate** is learned from what was used in the last 180 days, once
+  there are two uses at least 14 days apart, or typed in by hand.
+- **Reorder** lists what to buy across all kits: at or below the reorder level,
+  about to run out, or about to expire. The app never buys anything.
+- **Import** reads CSV, Excel, pasted text, saved Amazon pages, Amazon's order
+  history, public Amazon list links, and this app's own export. Files are read
+  in the browser; only the rows you keep are sent. An import can be undone.
+- **The calendar address** (Account screen) puts expiration and run-out dates in
+  a calendar app. Anyone who has the address can read the item names.
+
+Amazon may refuse to show a list to a server. The app says so and does not work
+around it: save the page from a browser and import that file instead.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `app/kits/stock.py` | The stock rules: status, use rate, run-out date, what to buy |
+| `app/kits/amazon.py` | Fetches a public Amazon list, and nothing that is not Amazon |
+| `app/kits/calendar.py` | The calendar feed |
+| `app/models/kits.py` | Kits and their items |
+| `app/routes/kit*.py`, `app/routes/calendar.py` | The API |
+| `config/kit_templates.yaml` | The starter kits, with their sources |
+| `config/language.yaml` | Every text on the screen |
+| `static/js/kit_import_parse.js` | Reads every import format |
+
+The API reference is `config/api.md`, and the MCP tools are in `config/mcp.md`.
+`scripts/api_docs.sh` rewrites both after a route changes.
+
+## Starter kits
+
+The lists are a starting point, not medical advice. They draw on the sources
+named in each kit, though not every item comes from one. Shelf lives are typical
+figures; the date printed on the package is the one that counts.

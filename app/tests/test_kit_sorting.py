@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import unittest
 from typing import Any
+from unittest import mock
 
-from app.kits import sorting , templates
+from app.kits import sorting , stores , templates
 from app.models import kit_shares , kits
 from app.tests.route_support import RoutesTestCase
 
@@ -73,6 +74,48 @@ class SortRoutesTest( RoutesTestCase ):
 		self.assertEqual( kits.get_kit( self.store , one[ "id" ] )[ "items" ] , [] )
 		self.assertEqual( len( kits.get_kit( self.store , two[ "id" ] )[ "items" ][ 0 ][ "history" ] ) , 1 )
 		self.assertEqual( self.send( client , path + "/move" , to_kit_id=two[ "id" ] )[ 0 ] , 404 )
+
+	def test_copy( self ) -> None:
+		client = self.sign_in( self.user.id )
+		one , two , other = self.make( self.user , "One" , "Gauze" ) , self.make( self.user , "Two" ) , self.make( self.owner , "Other" )
+		item_id = one[ "items" ][ 0 ][ "id" ]
+		path = f"/api/kits/{one[ 'id' ]}/items/{item_id}"
+		self.send( client , path + "/restock" , lots=[ { "qty": 2 , "expires_on": "2030-01-01" } ] )
+		self.assertEqual( self.send( client , path + "/copy" , to_kit_id=other[ "id" ] )[ 0 ] , 404 )
+		for with_stock , qty in ( ( False , 0 ) , ( True , 2 ) ):
+			status , reply = self.send( client , path + "/copy" , to_kit_id=two[ "id" ] , with_stock=with_stock )
+			self.assertEqual( ( status , reply[ "item" ][ "name" ] , reply[ "item" ][ "usable_qty" ] ) , ( 201 , "Gauze" , qty ) )
+			self.assertNotEqual( reply[ "item" ][ "id" ] , item_id )
+		self.assertEqual( len( kits.get_kit( self.store , one[ "id" ] )[ "items" ] ) , 1 )
+		self.assertEqual( [ item[ "history" ] for item in kits.get_kit( self.store , two[ "id" ] )[ "items" ] ] , [ [] , [] ] )
+
+	def test_an_item_from_before_pictures( self ) -> None:
+		kit = self.make( self.user , "Old" , "Gauze" )
+		kits.change_kit( self.store , kit[ "id" ] , lambda record: record[ "items" ][ 0 ].pop( "image" ) )
+		client = self.sign_in( self.user.id )
+		for path in ( f"/api/kits/{kit[ 'id' ]}" , "/api/kit-items" , f"/api/kits/{kit[ 'id' ]}/export" ):
+			self.assertEqual( client.get( path ).json()[ "items" ][ 0 ][ "image" ] , "" , path )
+
+	def test_picture( self ) -> None:
+		client = self.sign_in( self.user.id )
+		with mock.patch.object( stores , "fetch_picture" , return_value=( b"\xff\xd8\xff" , "image/jpeg" ) ) as fetch:
+			reply = client.get( "/api/item-picture" , params={ "image": "71K8Q+pPgWL" } )
+			self.assertEqual( ( reply.status_code , reply.headers[ "content-type" ] ) , ( 200 , "image/jpeg" ) )
+			self.assertIn( "max-age" , reply.headers[ "cache-control" ] )
+			fetch.assert_called_once_with( "71K8Q+pPgWL" , "" , "small" )
+			walmart = "a6677b10-74a6-44b7-8c2b-7d7f8a968ab7.4d0965d638b32a671be86c9e57ae105c.jpeg"
+			self.assertEqual( client.get( "/api/item-picture" , params={ "image": walmart , "size": "large" } ).status_code , 200 )
+			for bad in ( { "image": "../../etc/passwd" } , { "asin": "a/b" } , { "asin": "B000000001" , "size": "9999" } ):
+				self.assertEqual( client.get( "/api/item-picture" , params=bad ).status_code , 400 , bad )
+			self.assertEqual( client.get( "/api/item-picture" ).status_code , 404 )
+			self.assertEqual( fetch.call_count , 2 )
+
+	def test_only_the_stores( self ) -> None:
+		for address in ( "https://www.walmart.com/lists/shared/WL/x" , "https://www.amazon.com/hz/wishlist/ls/X" ):
+			self.assertEqual( stores.check_address( address ) , address )
+		for address in ( "http://www.walmart.com/" , "https://walmart.com.evil.example/" , "https://user@www.walmart.com/" , "https://127.0.0.1/" ):
+			with self.assertRaises( stores.StoreError , msg=address ):
+				stores.check_address( address )
 
 
 if __name__ == "__main__":

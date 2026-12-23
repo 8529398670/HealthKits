@@ -1,22 +1,24 @@
 """Importing a list into a kit. The browser reads the file, page or text and
 shows what it found; these say which kit each row belongs in, save the rows
-someone kept, take an import back as one step, and fetch an Amazon list the browser cannot fetch itself."""
+someone kept, take an import back as one step, and fetch an Amazon or Walmart list the browser cannot fetch itself."""
 from __future__ import annotations
 
+import asyncio
 from typing import Annotated , Literal
 
 from msgspec import Meta
 from starlette.requests import Request
+from starlette.responses import Response
 
-from app.apidocs import PATH , Reply , route
+from app.apidocs import PATH , QUERY , Reply , route
 from app.apidocs import Request as RequestType
 from app.core import encryption
 from app.core.logs import KIND_ADMIN
 from app.core.security import scope_from
-from app.kits import amazon , sorting
+from app.kits import sorting , stores
 from app.models import kit_shares , kits
-from app.routes.helpers import Refused , get_store
-from app.routes.kit_shapes import ItemName , KitID , NewItem , allow , changed , fields_from , lots_from , me , refusals
+from app.routes.helpers import Refused , get_store , run
+from app.routes.kit_shapes import IMAGE_PATTERN , ItemName , KitID , NewItem , allow , changed , fields_from , lots_from , me , refusals
 from app.routes.logs import audit
 
 TAG = "Kit import"
@@ -123,24 +125,52 @@ def undo_import( request: Request , body: UndoImport ) -> UndoImportReply:
 	return UndoImportReply( removed=removed )
 
 
-class AmazonPage( RequestType ):
+class StorePage( RequestType ):
 	url: Annotated[ str , Meta( min_length=1 , max_length=2000 , description="A public list's address, or its next page's." ) ]
 
 
-class AmazonPageReply( Reply ):
+class StorePageReply( Reply ):
 	url: Annotated[ str , Meta( description="Where the address led." ) ]
 	html: str
 
 
 @route(
-	"POST /api/import/amazon" , summary="Fetch an Amazon list page" , tag=TAG , errors=( 400 , 409 ) ,
-	description="One page of a public Amazon list, as Amazon sent it, for the Import screen to read. Only Amazon's own "
-	"addresses. 409 when Amazon will not show it: a robot check, a private list, a sign-in page." ,
+	"POST /api/import/page" , summary="Fetch a store's list page" , tag=TAG , errors=( 400 , 409 ) ,
+	description="One page of a public Amazon or Walmart list, as the store sent it, for the Import screen to read. Only those stores' own "
+	"addresses. 409 when the store will not show it: a robot check, a private list, a sign-in page." ,
 	mcp_http="it hands back a raw web page for the Import screen to read; kit_items_import takes the items themselves" ,
 )
-def fetch_amazon_page( request: Request , body: AmazonPage ) -> AmazonPageReply:
+def fetch_store_page( request: Request , body: StorePage ) -> StorePageReply:
 	try:
-		url , html = amazon.fetch( body.url , f"{scope_from( request )}:{me( request ).id}" )
-	except amazon.AmazonError as refusal:
-		raise Refused( 400 if str( refusal ) == "not_amazon" else 409 , str( refusal ) ) from None
-	return AmazonPageReply( url=url , html=html )
+		url , html = stores.fetch( body.url , f"{scope_from( request )}:{me( request ).id}" )
+	except stores.StoreError as refusal:
+		raise Refused( 400 if str( refusal ) == "not_a_store" else 409 , str( refusal ) ) from None
+	return StorePageReply( url=url , html=html )
+
+
+# How many pictures are fetched at once; the rest wait their turn.
+_PICTURES = asyncio.Semaphore( 8 )
+
+
+class ItemPicture( RequestType ):
+	image: Annotated[ str , QUERY , Meta( pattern=IMAGE_PATTERN , description="An item's image. Tried first." ) ] = ""
+	asin: Annotated[ str , QUERY , Meta( pattern=r"^([A-Za-z0-9]{10})?$" , description="An item's asin, for one with no image. Amazon has a picture for many products by number, not all." ) ] = ""
+	size: Annotated[ Literal[ "small" , "large" ] , QUERY , Meta( description="At most 160 or 1000 pixels a side." ) ] = "small"
+
+
+@route(
+	"GET /api/item-picture" , summary="Get an item's picture" , tag=TAG , errors=( 404 , 409 ) , reply_type="image/*" ,
+	reply_description="The picture, a JPEG or PNG" ,
+	description="The picture of a product, fetched from Amazon's or Walmart's image host, which so never sees who is looking. 404 when there is none. "
+	"Counts against server.rate_limit_upload_max." ,
+	mcp_http="it answers with the bytes of a picture, for the rows on the screen" ,
+)
+async def item_picture( request: Request , body: ItemPicture ) -> Response:
+	if not body.image and not body.asin:
+		raise Refused( 404 , "no_picture" )
+	try:
+		async with _PICTURES:
+			picture , kind = await run( stores.fetch_picture , body.image , body.asin , body.size )
+	except stores.StoreError as refusal:
+		raise Refused( 404 if str( refusal ) == "no_picture" else 409 , str( refusal ) ) from None
+	return Response( picture , media_type=kind , headers={ "Cache-Control": "private, max-age=2592000" } )

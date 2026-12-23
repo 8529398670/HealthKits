@@ -30,7 +30,7 @@ UNDO_MAX = 20
 KIT_FIELDS = ( "name" , "situation" , "location" , "notes" )
 ITEM_FIELDS = (
 	"name" , "category" , "unit" , "notes" , "target_qty" , "reorder_at" , "pack_size" , "lead_days" ,
-	"never_expires" , "manual_rate" , "url" , "asin" , "price" , "shelf_months" ,
+	"never_expires" , "manual_rate" , "url" , "asin" , "image" , "price" , "shelf_months" ,
 )
 
 
@@ -79,6 +79,7 @@ def new_item( fields: dict[ str , Any ] , lots: list[ dict[ str , Any ] ] | None
 		"manual_rate": None ,
 		"url": "" ,
 		"asin": "" ,
+		"image": "" ,
 		"price": None ,
 		"shelf_months": None ,
 		"lots": make_lots( lots or [] ) ,
@@ -257,6 +258,23 @@ def move_item( store: Store , kit_id: str , item_id: str , to_kit_id: str ) -> R
 		tx.put( BUCKET_KITS , kit_id , source )
 		tx.put( BUCKET_KITS , to_kit_id , target )
 	return target
+
+
+def copy_item( store: Store , kit_id: str , item_id: str , to_kit_id: str , with_stock: bool ) -> tuple[ Record , str ]:
+	"""Put a copy of an item in a kit, with a history of its own: (that kit,
+	the copy's id). The original stays as it is."""
+	with store.transaction() as tx:
+		source , target = tx.get( BUCKET_KITS , kit_id ) , tx.get( BUCKET_KITS , to_kit_id )
+		if source is None or target is None or source.get( "deleted_at" ) is not None or target.get( "deleted_at" ) is not None:
+			raise KitMissingError()
+		item = copy.deepcopy( find_item( source , item_id ) )
+		if len( live_items( target ) ) >= ITEMS_MAX:
+			raise KitLimitError( "too_many_items" )
+		made = new_item( item , item[ "lots" ] if with_stock else [] )
+		target[ "items" ].append( made )
+		target[ "updated_at" ] = to_iso( utc_now() )
+		tx.put( BUCKET_KITS , to_kit_id , target )
+	return target , made[ "id" ]
 
 
 def delete_item( store: Store , kit_id: str , item_id: str , actor_id: int ) -> Record:

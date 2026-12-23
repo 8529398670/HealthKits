@@ -110,7 +110,7 @@ class ExportKit( RequestType ):
 	kit_id: KitID
 
 
-class ExportedItem( Reply ):
+class ExportedItem( Reply , kw_only=True ):
 	name: str
 	category: str
 	unit: str
@@ -123,6 +123,7 @@ class ExportedItem( Reply ):
 	manual_rate: Rate | None
 	url: str
 	asin: str
+	image: str = ""
 	price: float | None
 	shelf_months: int | None
 	lots: list[ Lot ]

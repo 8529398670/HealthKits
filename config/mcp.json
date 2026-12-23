@@ -16,6 +16,10 @@
       "route": "GET /api/api.md"
     },
     {
+      "reason": "it answers with the bytes of a picture, for the rows on the screen",
+      "route": "GET /api/item-picture"
+    },
+    {
       "reason": "The MCP reference itself; tools/list gives the same list.",
       "route": "GET /api/mcp.json"
     },
@@ -53,7 +57,7 @@
     },
     {
       "reason": "it hands back a raw web page for the Import screen to read; kit_items_import takes the items themselves",
-      "route": "POST /api/import/amazon"
+      "route": "POST /api/import/page"
     },
     {
       "reason": "Revokes the calling key: over MCP it would end the connection's own key.",
@@ -2670,6 +2674,11 @@
             "maxLength": 60,
             "type": "string"
           },
+          "image": {
+            "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
+            "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+            "type": "string"
+          },
           "kit_id": {
             "description": "The kit's id.",
             "type": "string"
@@ -2807,6 +2816,46 @@
       "name": "kit_items_add",
       "route": "POST /api/kits/{kit_id}/items",
       "title": "Add an item"
+    },
+    {
+      "adminOnly": false,
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Copy an item to another kit"
+      },
+      "description": "Put a copy of an item in another kit and leave the original where it is. The copy has its own id and an empty history. To take the item out of this kit, use move.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "description": "The item's id, in that kit.",
+            "type": "string"
+          },
+          "kit_id": {
+            "description": "The kit's id.",
+            "type": "string"
+          },
+          "to_kit_id": {
+            "description": "The kit to put the copy in. You need edit access to it.",
+            "type": "string"
+          },
+          "with_stock": {
+            "description": "Copy the quantities and dates too. false: the copy starts with none in stock.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "item_id",
+          "kit_id",
+          "to_kit_id"
+        ],
+        "type": "object"
+      },
+      "name": "kit_items_copy",
+      "route": "POST /api/kits/{kit_id}/items/{item_id}/copy",
+      "title": "Copy an item to another kit"
     },
     {
       "adminOnly": false,
@@ -3218,6 +3267,11 @@
               "null"
             ]
           },
+          "image": {
+            "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
+            "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+            "type": "string"
+          },
           "item_id": {
             "description": "The item's id, in that kit.",
             "type": "string"
@@ -3368,6 +3422,11 @@
                     "null"
                   ]
                 },
+                "image": {
+                  "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
+                  "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+                  "type": "string"
+                },
                 "item_id": {
                   "description": "The item's id, in that kit.",
                   "type": "string"
@@ -3504,6 +3563,11 @@
                   "integer",
                   "null"
                 ]
+              },
+              "image": {
+                "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
+                "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+                "type": "string"
               },
               "lead_days": {
                 "description": "Days from ordering to having it.",
@@ -3674,6 +3738,11 @@
                 },
                 "category": {
                   "maxLength": 60,
+                  "type": "string"
+                },
+                "image": {
+                  "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
+                  "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
                   "type": "string"
                 },
                 "lead_days": {

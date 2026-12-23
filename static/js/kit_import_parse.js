@@ -1,10 +1,10 @@
-// Reads a list somebody already has: CSV, Excel, pasted text, a saved Amazon
-// page, Amazon's order history, or this app's own export. All of it happens in
+// Reads a list somebody already has: CSV, Excel, pasted text, a saved Amazon or
+// Walmart page, Amazon's order history, or this app's own export. All of it happens in
 // the browser, so a file never leaves it: the server gets only the rows kept.
 //
 // A row is { name , qty , expires , never , unit , category , price , url ,
-// asin , notes , target , badDate , more , listId }: one line of the list,
-// listId being Amazon's own number for it. Rows with the
+// asin , image , notes , target , badDate , more , listId }: one line of the list,
+// listId being the store's own number for it and image its id for the picture. Rows with the
 // same name become one item with several lots when they are saved (import.js).
 const KitImportParse = {
 	// A file claiming to unpack to more than this is not a list.
@@ -30,7 +30,7 @@ const KitImportParse = {
 	],
 
 	blank( fields ) {
-		return Object.assign( { name: "" , qty: 1 , expires: null , never: false , unit: "" , category: "" , price: null , url: "" , asin: "" , notes: "" , target: null , badDate: "" , more: {} , listId: "" } , fields );
+		return Object.assign( { name: "" , qty: 1 , expires: null , never: false , unit: "" , category: "" , price: null , url: "" , asin: "" , image: "" , notes: "" , target: null , badDate: "" , more: {} , listId: "" } , fields );
 	},
 
 	// Answers { rows } or { table , sheet columns still to be matched }, and what
@@ -56,7 +56,7 @@ const KitImportParse = {
 	text( text , isTable ) {
 		const trimmed = text.replace( /^\ufeff/ , "" ).trim();
 		if ( /^\{/.test( trimmed ) ) return this.json( trimmed );
-		if ( /^</.test( trimmed ) ) return { rows: this.amazonPage( trimmed , "https://www.amazon.com/" ).rows , meaning: "want" };
+		if ( /^</.test( trimmed ) ) return { rows: this.storePage( trimmed , /walmartimages\.com/.test( trimmed ) ? "https://www.walmart.com/" : "https://www.amazon.com/" ).rows , meaning: "want" };
 		const table = this.csv( trimmed );
 		const header = this.header( table );
 		const wide = table.filter( ( row ) => row.length > 1 ).length;
@@ -80,7 +80,7 @@ const KitImportParse = {
 			const lots = Array.isArray( item.lots ) && item.lots.length > 0 ? item.lots : [ { qty: 0 , expires_on: null } ];
 			return lots.map( ( lot ) => this.blank( {
 				name: text_of( item.name ) , qty: Number( lot.qty ) || 0 , expires: this.date( text_of( lot.expires_on ) , "mdy" ) , never: item.never_expires === true,
-				unit: text_of( item.unit ) , category: text_of( item.category ) , notes: text_of( item.notes ) , url: text_of( item.url ) , asin: text_of( item.asin ),
+				unit: text_of( item.unit ) , category: text_of( item.category ) , notes: text_of( item.notes ) , url: text_of( item.url ) , asin: text_of( item.asin ) , image: this.imageShape.test( text_of( item.image ) ) ? item.image : "",
 				price: typeof item.price === "number" ? item.price : null , target: Number( item.target_qty ) || 0,
 				more: Object.fromEntries( [ "reorder_at" , "pack_size" , "lead_days" , "manual_rate" , "shelf_months" ].filter( ( name ) => item[ name ] !== undefined ).map( ( name ) => [ name , item[ name ] ] ) ),
 			} ) );
@@ -253,7 +253,7 @@ const KitImportParse = {
 	/* Pasted text */
 
 	// What copying from a shop's page brings along besides the products.
-	junk: /^(add to (cart|basket|list)|see (all )?(buying )?options?|move|remove|delete|share|edit|prime|free (delivery|returns)|in stock\.?|only \d+ left.*|price:?|quantity:?|qty:?|comments?.*|item added.*|by .{1,40} \(author\)|\d(\.\d)? out of 5 stars.*|[$£€]?\s?[\d.,]+(\s?(usd|eur|gbp))?|buy (it )?again|view your item)$/i,
+	junk: /^(add to (cart|basket|list)|see (all )?(buying )?options?|move|remove|delete|share|edit|prime|free (delivery|returns)|in stock\.?|only \d+ left.*|price:?|quantity:?|qty:?|comments?.*|item added.*|by .{1,40} \(author\)|\d(\.\d)? out of 5 stars.*|[$£€]?\s?[\d.,]+(\s?(usd|eur|gbp))?|buy (it )?again|view your item|need: \d+|item price is .*|now [$£€][\d.,]+|deal|(actual color|clothing size): .*)$/i,
 
 	lines( text ) {
 		return text.split( /\r?\n/ ).map( ( line ) => this.line( line ) ).filter( Boolean ).slice( 0 , this.rowsMax );
@@ -273,7 +273,7 @@ const KitImportParse = {
 				row.url = product.url;
 			}
 			text = text.replace( link[ 0 ] , " " ).trim();
-			if ( text.replace( /[^\p{L}]/gu , "" ) === "" && product ) text = product.name || product.asin;
+			if ( text.replace( /[^\p{L}]/gu , "" ) === "" && product ) text = product.name || product.number;
 		}
 
 		const date = /[\s,;(–-]*\b(?:exp(?:ir(?:es|y|ation))?(?:\s+date)?|use by|best (?:by|before))\b[.:]?\s*(?:on\s+)?([^)]+?)\)?\s*$/i.exec( text );
@@ -304,25 +304,39 @@ const KitImportParse = {
 		return row.name === "" ? null : row;
 	},
 
-	/* Amazon */
+	/* Amazon and Walmart */
+
+	// A picture's id as IMAGE_PATTERN in app/routes/kit_shapes.py has it.
+	imageShape: /^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\.[0-9a-f]{32}\.(jpeg|jpg|png|webp))$/,
+
+	walmartHost( host ) {
+		return /^(www\.)?walmart\.com$/i.test( host );
+	},
 
 	amazonHost( host ) {
 		return /(^|\.)amazon\.(com|ca|co\.uk|de|fr|it|es|nl|se|pl|ie|in|sg|ae|sa|eg|co\.jp|com\.au|com\.br|com\.mx|com\.tr|com\.be)$/i.test( host );
 	},
 
-	// The address, when what was pasted is one Amazon list and nothing else.
+	// The address, when what was pasted is one store list and nothing else.
+	// Walmart shows a list to others at its shared address only, and the address
+	// bar gives its owner the other one.
 	listAddress( text ) {
 		const only = text.trim();
 		if ( /\s/.test( only ) || !/^https?:\/\//i.test( only ) ) return "";
 		try {
 			const url = new URL( only );
+			if ( this.walmartHost( url.hostname ) ) {
+				const list = /^\/lists\/(?:shared\/)?([A-Z]{2})\/([0-9a-f-]{36})(?:\/|$)/i.exec( url.pathname );
+				return list ? "https://www.walmart.com/lists/shared/" + list[ 1 ].toUpperCase() + "/" + list[ 2 ].toLowerCase() : "";
+			}
 			return ( this.amazonHost( url.hostname ) && !this.product( only ) ) || /^(www\.)?(amzn\.\w+|a\.co)$/i.test( url.hostname ) ? only.replace( /^http:/i , "https:" ) : "";
 		} catch ( error ) {
 			return "";
 		}
 	},
 
-	// A product's number, short address and the name its address spells.
+	// A product's number, short address and the name its address spells. asin is
+	// Amazon's number, and empty for anything else.
 	product( address ) {
 		let url;
 		try {
@@ -330,13 +344,99 @@ const KitImportParse = {
 		} catch ( error ) {
 			return null;
 		}
+		if ( this.walmartHost( url.hostname ) ) {
+			const item = /^\/ip\/(?:([^/]+)\/)?(\d{4,20})\/?$/.exec( url.pathname );
+			return item ? { asin: "" , number: item[ 2 ] , url: "https://www.walmart.com/ip/" + item[ 2 ] , name: item[ 1 ] === "seot" ? "" : this.spelled( item[ 1 ] ) } : null;
+		}
 		const found = /^(?:\/([^/]+))?\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?:[/?]|$)/i.exec( url.pathname );
 		if ( !found || !this.amazonHost( url.hostname ) ) return null;
-		let name = "";
+		const number = found[ 2 ].toUpperCase();
+		return { asin: number , number: number , url: "https://" + url.hostname + "/dp/" + number , name: found[ 1 ] === "gp" ? "" : this.spelled( found[ 1 ] ) };
+	},
+
+	spelled( part ) {
 		try {
-			name = found[ 1 ] && !/^(-|gp)$/.test( found[ 1 ] ) ? decodeURIComponent( found[ 1 ] ).replace( /-+/g , " " ).trim() : "";
-		} catch ( error ) { /* a broken escape: no name */ }
-		return { asin: found[ 2 ].toUpperCase() , url: "https://" + url.hostname + "/dp/" + found[ 2 ].toUpperCase() , name: name };
+			return decodeURIComponent( part || "" ).replace( /-+/g , " " ).trim();
+		} catch ( error ) {
+			return "";
+		}
+	},
+
+	// The store's id for the picture an address shows, or "". A page saved with
+	// its files points at a copy, which keeps the picture's name; there an Amazon
+	// name has to end the way those ids do, since anything may be in that folder.
+	imageId( address ) {
+		let path;
+		try {
+			path = decodeURIComponent( String( address ).split( /[?#]/ , 1 )[ 0 ] );
+		} catch ( error ) {
+			return "";
+		}
+		const walmart = /(?:^|[/_])([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.[0-9a-f]{32})(?:\(\d+\))?\.(jpeg|jpg|png|webp)$/.exec( path );
+		if ( walmart ) return walmart[ 1 ] + "." + walmart[ 2 ];
+		const found = /(^|\/)([A-Z0-9][A-Za-z0-9+-]{9,11})(?:\._[^/]*_)?(?:\(\d+\))?\.(?:jpe?g|png|webp)$/.exec( path );
+		if ( !found ) return "";
+		return /\/images\/I\/[^/]+$/.test( path ) || /[LS]$/.test( found[ 2 ] ) ? found[ 2 ] : "";
+	},
+
+	// The first picture of a product inside node.
+	picture( node ) {
+		for ( const image of node ? node.querySelectorAll( "img" ) : [] ) {
+			for ( const name of [ "data-old-hires" , "data-a-hires" , "data-src" , "src" ] ) {
+				const id = this.imageId( image.getAttribute( name ) || "" );
+				if ( id ) return id;
+			}
+		}
+		return "";
+	},
+
+	storePage( html , address , listOnly=false ) {
+		return this.walmartHost( new URL( address ).hostname ) ? this.walmartPage( html , address ) : this.amazonPage( html , address , listOnly );
+	},
+
+	// A Walmart list: the entries its page carries as data, at most the first 20,
+	// then those drawn after them, which a page saved after scrolling has. total
+	// is how many the list says it has.
+	walmartPage( html , address ) {
+		const page = new DOMParser().parseFromString( html , "text/html" );
+		const rows = [];
+		const seen = new Set();
+		const add = ( number , fields ) => {
+			if ( !fields.name || ( number && seen.has( number ) ) ) return;
+			seen.add( number );
+			rows.push( this.blank( { ...fields , url: number ? "https://www.walmart.com/ip/" + number : "" } ) );
+		};
+		let details = null;
+		try {
+			details = JSON.parse( page.getElementById( "__NEXT_DATA__" ).textContent ).props.pageProps.initialData.data.shoppingListDetails;
+		} catch ( error ) { /* another page, or one put together differently */ }
+		const entries = details && details.items && Array.isArray( details.items.listItems ) ? details.items.listItems : [];
+		entries.forEach( ( entry ) => {
+			const product = entry.product || {};
+			const price = product.priceInfo && product.priceInfo.currentPrice ? Number( product.priceInfo.currentPrice.price ) : 0;
+			const qty = Number( entry.requestedQuantity );
+			add( /^\d+$/.test( product.usItemId || "" ) ? product.usItemId : "" , {
+				name: String( product.name || entry.genericItemName || "" ).trim(),
+				qty: qty > 0 ? Math.min( qty , 100000 ) : 1,
+				price: price > 0 ? price : null,
+				image: this.imageId( product.imageInfo ? product.imageInfo.thumbnailUrl || "" : "" ),
+				listId: String( entry.listItemId || "" ),
+			} );
+		} );
+		const text = ( node ) => node ? node.textContent.replace( /\s+/g , " " ).trim() : "";
+		page.querySelectorAll( "li.list-tile" ).forEach( ( tile ) => {
+			const link = Array.from( tile.querySelectorAll( "a[href*='/ip/']" ) ).find( ( each ) => text( each ) !== "" );
+			let product = null;
+			try {
+				product = link ? this.product( new URL( link.getAttribute( "href" ) , address ).href ) : null;
+			} catch ( error ) { /* no address: no product */ }
+			if ( !product ) return;
+			const need = /\bNeed: ?(\d+)/.exec( text( tile ) );
+			const price = /Item price is (?:Now )?([$\d.,]*\d)/i.exec( text( tile ) );
+			add( product.number , { name: text( link ) , qty: need ? Number( need[ 1 ] ) || 1 : 1 , price: price ? this.price( price[ 1 ] ) : null , image: this.picture( tile ) , listId: product.number } );
+		} );
+		const total = details && details.list ? Number( details.list.lineItemCount ) || 0 : 0;
+		return { rows: rows , next: "" , total: total };
 	},
 
 	// The products on a list, cart or orders page, and where its next page is.
@@ -372,6 +472,7 @@ const KitImportParse = {
 				qty: wanted || 1,
 				price: Number.isFinite( price ) && price > 0 ? price : this.price( text( item.querySelector( ".a-price .a-offscreen" ) ) ),
 				notes: text( item.querySelector( "[id^=itemComment_]" ) ),
+				image: this.picture( item.querySelector( "[id^=itemImage_]" ) ) || this.picture( item ),
 			} );
 		} );
 		if ( listOnly ) return { rows: rows , next: this.nextPage( page , at ) };
@@ -379,18 +480,20 @@ const KitImportParse = {
 		if ( rows.length === 0 ) page.querySelectorAll( "[data-asin][data-quantity]" ).forEach( ( item ) => {
 			const link = item.querySelector( "a.sc-product-link[href*='/']" ) || item.querySelector( "a[href*='/dp/'], a[href*='/gp/product/']" );
 			const title = text( item.querySelector( ".sc-product-title .a-truncate-full, .sc-product-title" ) );
-			add( link , { ...( title ? { name: title } : {} ) , qty: this.quantity( item.getAttribute( "data-quantity" ) , 1 ) || 1 , price: this.price( item.getAttribute( "data-price" ) || "" ) } );
+			add( link , { ...( title ? { name: title } : {} ) , qty: this.quantity( item.getAttribute( "data-quantity" ) , 1 ) || 1 , price: this.price( item.getAttribute( "data-price" ) || "" ) , image: this.picture( item ) } );
 		} );
 		// Orders, or any page naming products: each once, by its longest link text.
 		if ( rows.length === 0 && base ) {
 			const best = new Map();
+			const pictures = new Map();
 			page.querySelectorAll( "a[href*='/dp/'], a[href*='/gp/product/']" ).forEach( ( link ) => {
 				const product = this.product( at( link.getAttribute( "href" ) ) );
 				const name = text( link );
+				if ( product && !pictures.get( product.asin ) ) pictures.set( product.asin , this.picture( link ) );
 				if ( !product || name.length < 4 || this.junk.test( name ) ) return;
 				if ( !best.has( product.asin ) || text( best.get( product.asin ) ).length < name.length ) best.set( product.asin , link );
 			} );
-			best.forEach( ( link ) => add( link , {} ) );
+			best.forEach( ( link , asin ) => add( link , { image: pictures.get( asin ) } ) );
 		}
 		return { rows: rows , next: this.nextPage( page , at ) };
 	},

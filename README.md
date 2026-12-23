@@ -26,9 +26,12 @@ For plain `http://localhost`, set `server.secure_cookies` to `false` in
   there are two uses at least 14 days apart, or typed in by hand.
 - **Reorder** lists what to buy across all kits: at or below the reorder level,
   about to run out, or about to expire. The app never buys anything.
-- **Import** reads CSV, Excel, pasted text, saved Amazon pages, Amazon's order
-  history, public Amazon list links, and this app's own export. Files are read
+- **Import** reads CSV, Excel, pasted text, saved Amazon and Walmart pages, Amazon's
+  order history, public Amazon and Walmart list links, and this app's own export. Files are read
   in the browser. The item names are sent to be sorted; the rest only for the rows you keep. An import can be undone.
+- **Pictures** of items from Amazon and Walmart show in the rows; press one to see it larger.
+  The server fetches them from the store's image host, by the picture a list or
+  saved page shows, or by Amazon's product number, for which Amazon does not always have one.
 - **Sorting** puts each imported row in the kit it fits, or suggests a new kit for
   it, unless you pick one kit for the whole list. You can change any row before
   saving. It goes by the kits' names and items and by word lists; no outside
@@ -36,7 +39,7 @@ For plain `http://localhost`, set `server.secure_cookies` to `false` in
 - **The calendar address** (Account screen) puts expiration and run-out dates in
   a calendar app. Anyone who has the address can read the item names.
 
-Amazon may refuse to show a list to a server. The app says so and does not work
+A store may refuse to show a list to a server, and Walmart gives one only the first 20 items. The app says so and does not work
 around it: save the page from a browser and import that file instead.
 
 ## Where things are
@@ -44,7 +47,7 @@ around it: save the page from a browser and import that file instead.
 | Path | What |
 |---|---|
 | `app/kits/stock.py` | The stock rules: status, use rate, run-out date, what to buy |
-| `app/kits/amazon.py` | Fetches a public Amazon list, and nothing that is not Amazon |
+| `app/kits/stores.py` | Fetches public Amazon and Walmart lists and product pictures, and nothing else |
 | `app/kits/sorting.py` | Which kit an imported item belongs in |
 | `app/kits/calendar.py` | The calendar feed |
 | `app/models/kits.py` | Kits and their items |

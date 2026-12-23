@@ -70,6 +70,7 @@ Every tool POST /mcp offers. Written by scripts/api_docs.sh from the registered 
 | [`files_restore_bulk`](#files_restore_bulk) | [`POST /api/bulk/files/restore`](api.md#post-apibulkfilesrestore) | any key | Restore a deleted file, for many at once |
 | [`files_start_upload`](#files_start_upload) | [`POST /api/files`](api.md#post-apifiles) | any key | Start uploading a file |
 | [`kit_items_add`](#kit_items_add) | [`POST /api/kits/{kit_id}/items`](api.md#post-apikitskit_iditems) | any key | Add an item |
+| [`kit_items_copy`](#kit_items_copy) | [`POST /api/kits/{kit_id}/items/{item_id}/copy`](api.md#post-apikitskit_iditemsitem_idcopy) | any key | Copy an item to another kit |
 | [`kit_items_count`](#kit_items_count) | [`POST /api/kits/{kit_id}/items/{item_id}/count`](api.md#post-apikitskit_iditemsitem_idcount) | any key | Correct an item's stock |
 | [`kit_items_count_bulk`](#kit_items_count_bulk) | [`POST /api/bulk/kits/items/count`](api.md#post-apibulkkitsitemscount) | any key | Correct an item's stock, for many at once |
 | [`kit_items_delete`](#kit_items_delete) | [`POST /api/kits/{kit_id}/items/{item_id}/delete`](api.md#post-apikitskit_iditemsitem_iddelete) | any key | Remove an item |
@@ -1190,6 +1191,7 @@ Add an item to a kit, with what is there now. Leave expires_on null rather than 
 |---|---|---|---|---|
 | `asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `category` | string | no | at most 60 characters |  |
+| `image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
 | `kit_id` | string | yes |  | The kit's id. |
 | `lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
 | `lots` | array of object | no |  | What is there now. Two boxes with different dates are two lots. |
@@ -1208,6 +1210,25 @@ Add an item to a kit, with what is there now. Leave expires_on null rather than 
 | `target_qty` | number | no | 0 to 100000 | How many the kit should hold. 0 with no reorder_at: only kept track of, never on the reorder list. |
 | `unit` | string | no | at most 30 characters | What one is: box, pair, bottle. |
 | `url` | string | no | at most 2000 characters | Where to buy it again. |
+
+## kit_items_copy
+
+Put a copy of an item in another kit and leave the original where it is. The copy has its own id and an empty history. To take the item out of this kit, use move.
+
+|  |  |
+|---|---|
+| Route | [`POST /api/kits/{kit_id}/items/{item_id}/copy`](api.md#post-apikitskit_iditemsitem_idcopy) |
+| Read only | no |
+| Destructive | no |
+
+**Arguments**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `item_id` | string | yes |  | The item's id, in that kit. |
+| `kit_id` | string | yes |  | The kit's id. |
+| `to_kit_id` | string | yes |  | The kit to put the copy in. You need edit access to it. |
+| `with_stock` | boolean | no |  | Copy the quantities and dates too. false: the copy starts with none in stock. |
 
 ## kit_items_count
 
@@ -1349,6 +1370,7 @@ Change what an item is, when to reorder it or where to buy it. What is left out 
 | `asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `category` | string | no | at most 60 characters |  |
 | `expect_rev` | integer or null | no |  | The rev you last saw. An item edited since is refused with 409. |
+| `image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
 | `item_id` | string | yes |  | The item's id, in that kit. |
 | `kit_id` | string | yes |  | The kit's id. |
 | `lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
@@ -1384,6 +1406,7 @@ Runs kit_items_edit once per item: items holds each call's arguments, shared the
 | `items[].asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `items[].category` | string | no | at most 60 characters |  |
 | `items[].expect_rev` | integer or null | no |  | The rev you last saw. An item edited since is refused with 409. |
+| `items[].image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
 | `items[].item_id` | string | yes |  | The item's id, in that kit. |
 | `items[].kit_id` | string | yes |  | The kit's id. |
 | `items[].lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
@@ -1404,6 +1427,7 @@ Runs kit_items_edit once per item: items holds each call's arguments, shared the
 | `shared.asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `shared.category` | string | no | at most 60 characters |  |
 | `shared.expect_rev` | integer or null | no |  | The rev you last saw. An item edited since is refused with 409. |
+| `shared.image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
 | `shared.lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
 | `shared.manual_rate` | object or null | no |  | How fast it is used. null: learned from what was used. |
 | `shared.manual_rate.days` | integer | yes | 1 to 3650 | How many days that much lasts. |
@@ -1454,6 +1478,7 @@ Add up to 200 items at once, as one import that can be undone in one step. Leave
 | `items` | array of object | yes |  |  |
 | `items[].asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `items[].category` | string | no | at most 60 characters |  |
+| `items[].image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
 | `items[].lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
 | `items[].lots` | array of object | no |  | What is there now. Two boxes with different dates are two lots. |
 | `items[].lots[].expires_on` | string or null | no |  | The date printed on it, good through that day. null when it has none, or it is not known yet. |
@@ -2264,6 +2289,7 @@ Routes an API key may call that have no tool, and why.
 | [`GET /api/admin/users/{user_id}/keys`](api.md#get-apiadminusersuser_idkeys) | Manages API keys, which no MCP tool does. |
 | [`GET /api/api.json`](api.md#get-apiapijson) | The API reference itself; GET /api/mcp.json is the MCP one. |
 | [`GET /api/api.md`](api.md#get-apiapimd) | The API reference itself, for people; GET /api/api.json is the same as JSON. |
+| [`GET /api/item-picture`](api.md#get-apiitem-picture) | it answers with the bytes of a picture, for the rows on the screen |
 | [`GET /api/mcp.json`](api.md#get-apimcpjson) | The MCP reference itself; tools/list gives the same list. |
 | [`GET /api/mcp.md`](api.md#get-apimcpmd) | The MCP reference itself, for people; tools/list gives the same list. |
 | [`GET /api/owner/instances`](api.md#get-apiownerinstances) | For ProjectPortal's control key, which calls the HTTP API; an MCP connection works inside one instance. |
@@ -2273,7 +2299,7 @@ Routes an API key may call that have no tool, and why.
 | [`POST /api/admin/users/{user_id}/import`](api.md#post-apiadminusersuser_idimport) | a transfer bundle is a binary stream |
 | [`POST /api/admin/users/{user_id}/keys`](api.md#post-apiadminusersuser_idkeys) | Makes an API key, which no MCP tool does. |
 | [`POST /api/files/{file_id}/chunks/{index}`](api.md#post-apifilesfile_idchunksindex) | File bytes: MCP messages are JSON, and clients cap their size. files_start_upload says where to send each piece, with the same key. |
-| [`POST /api/import/amazon`](api.md#post-apiimportamazon) | it hands back a raw web page for the Import screen to read; kit_items_import takes the items themselves |
+| [`POST /api/import/page`](api.md#post-apiimportpage) | it hands back a raw web page for the Import screen to read; kit_items_import takes the items themselves |
 | [`POST /api/keys/self/revoke`](api.md#post-apikeysselfrevoke) | Revokes the calling key: over MCP it would end the connection's own key. |
 | [`POST /api/keys/self/rotate`](api.md#post-apikeysselfrotate) | Makes an API key's credential, which no MCP tool does. |
 | [`POST /api/logout`](api.md#post-apilogout) | Ends a browser session; a key has none to end. |

@@ -876,6 +876,10 @@
           "id": {
             "type": "string"
           },
+          "image": {
+            "description": "The store's id for its picture, for GET /api/item-picture.",
+            "type": "string"
+          },
           "lead_days": {
             "type": "integer"
           },
@@ -1111,6 +1115,10 @@
             "type": "number"
           },
           "id": {
+            "type": "string"
+          },
+          "image": {
+            "description": "The store's id for its picture, for GET /api/item-picture.",
             "type": "string"
           },
           "kit_id": {
@@ -11105,6 +11113,11 @@
                             "null"
                           ]
                         },
+                        "image": {
+                          "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
+                          "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+                          "type": "string"
+                        },
                         "item_id": {
                           "description": "The item's id, in that kit.",
                           "type": "string"
@@ -11224,6 +11237,11 @@
                           "integer",
                           "null"
                         ]
+                      },
+                      "image": {
+                        "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
+                        "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+                        "type": "string"
                       },
                       "lead_days": {
                         "description": "Days from ordering to having it.",
@@ -13571,10 +13589,10 @@
         ]
       }
     },
-    "/api/import/amazon": {
+    "/api/import/page": {
       "post": {
-        "description": "One page of a public Amazon list, as Amazon sent it, for the Import screen to read. Only Amazon's own addresses. 409 when Amazon will not show it: a robot check, a private list, a sign-in page.",
-        "operationId": "post_api_import_amazon",
+        "description": "One page of a public Amazon or Walmart list, as the store sent it, for the Import screen to read. Only those stores' own addresses. 409 when the store will not show it: a robot check, a private list, a sign-in page.",
+        "operationId": "post_api_import_page",
         "requestBody": {
           "content": {
             "application/json": {
@@ -13652,7 +13670,7 @@
             "apiKey": []
           }
         ],
-        "summary": "Fetch an Amazon list page",
+        "summary": "Fetch a store's list page",
         "tags": [
           "Kit import"
         ],
@@ -13816,6 +13834,88 @@
         "tags": [
           "Kit import"
         ]
+      }
+    },
+    "/api/item-picture": {
+      "get": {
+        "description": "The picture of a product, fetched from Amazon's or Walmart's image host, which so never sees who is looking. 404 when there is none. Counts against server.rate_limit_upload_max.",
+        "operationId": "get_api_item_picture",
+        "parameters": [
+          {
+            "description": "An item's image. Tried first.",
+            "in": "query",
+            "name": "image",
+            "schema": {
+              "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "An item's asin, for one with no image. Amazon has a picture for many products by number, not all.",
+            "in": "query",
+            "name": "asin",
+            "schema": {
+              "pattern": "^([A-Za-z0-9]{10})?$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "At most 160 or 1000 pixels a side.",
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "default": "small",
+              "enum": [
+                "small",
+                "large"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The picture, a JPEG or PNG"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Get an item's picture",
+        "tags": [
+          "Kit import"
+        ],
+        "x-mcp-http": "it answers with the bytes of a picture, for the rows on the screen"
       }
     },
     "/api/join/claim": {
@@ -16183,6 +16283,9 @@
                           "category": {
                             "type": "string"
                           },
+                          "image": {
+                            "type": "string"
+                          },
                           "lead_days": {
                             "type": "integer"
                           },
@@ -16376,6 +16479,11 @@
                         },
                         "category": {
                           "maxLength": 60,
+                          "type": "string"
+                        },
+                        "image": {
+                          "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
+                          "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
                           "type": "string"
                         },
                         "lead_days": {
@@ -16690,6 +16798,11 @@
                   },
                   "csrf_token": {
                     "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "image": {
+                    "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
+                    "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
                     "type": "string"
                   },
                   "lead_days": {
@@ -17025,6 +17138,11 @@
                       "null"
                     ]
                   },
+                  "image": {
+                    "description": "The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin.",
+                    "pattern": "^([A-Za-z0-9][A-Za-z0-9+-]{7,19}|[0-9a-f-]{36}\\.[0-9a-f]{32}\\.(jpeg|jpg|png|webp))?$",
+                    "type": "string"
+                  },
                   "lead_days": {
                     "description": "Days from ordering to having it.",
                     "maximum": 365,
@@ -17162,6 +17280,113 @@
           }
         ],
         "summary": "Change an item",
+        "tags": [
+          "Kit items"
+        ]
+      }
+    },
+    "/api/kits/{kit_id}/items/{item_id}/copy": {
+      "post": {
+        "description": "Put a copy of an item in another kit and leave the original where it is. The copy has its own id and an empty history. To take the item out of this kit, use move.",
+        "operationId": "post_api_kits_kit_id_items_item_id_copy",
+        "parameters": [
+          {
+            "description": "The kit's id.",
+            "in": "path",
+            "name": "kit_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The item's id, in that kit.",
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "description": "From GET /api/me. Browser sessions only.",
+                    "type": "string"
+                  },
+                  "to_kit_id": {
+                    "description": "The kit to put the copy in. You need edit access to it.",
+                    "type": "string"
+                  },
+                  "with_stock": {
+                    "description": "Copy the quantities and dates too. false: the copy starts with none in stock.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "to_kit_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "item": {
+                      "$ref": "#/components/schemas/KitItem"
+                    }
+                  },
+                  "required": [
+                    "item"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Copy an item to another kit",
         "tags": [
           "Kit items"
         ]

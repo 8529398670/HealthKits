@@ -1,12 +1,12 @@
 // The Import screen: read a list, check every row, save the ones kept. Nothing
-// reaches the server before Save, but an Amazon link's address, which the
+// reaches the server before Save, but a store link's address, which the
 // server has to fetch because a browser may not, and the items' names, which it
 // sorts into kits. Parsing: kit_import_parse.js.
 //
 // A row's place is where it goes when the list is sorted: "kit:<id>", or
 // "new:<key>" for a kit in fresh, which has the name each new one will get.
 const Import = {
-	// Pages of one Amazon list, and rows drawn at once.
+	// Pages of one store list, and rows drawn at once.
 	pagesMax: 20,
 	shownMax: 200,
 	batch: 200,
@@ -96,7 +96,7 @@ const Import = {
 		this.problem( "" );
 		const address = KitImportParse.listAddress( text );
 		try {
-			if ( address ) await this.readAmazon( address );
+			if ( address ) await this.readStore( address );
 			else this.accept( KitImportParse.text( text , false ) );
 		} catch ( error ) {
 			this.accept( { rows: [] , quiet: true } );
@@ -104,7 +104,7 @@ const Import = {
 		}
 	},
 
-	async readAmazon( address ) {
+	async readStore( address ) {
 		const rows = [];
 		const seen = new Set();
 		const had = new Set();
@@ -116,25 +116,26 @@ const Import = {
 				seen.add( next );
 				let reply;
 				try {
-					reply = await Api.post( "/api/import/amazon" , { url: next } );
+					reply = await Api.post( "/api/import/page" , { url: next } );
 				} catch ( error ) {
 					if ( rows.length === 0 ) throw error;
 					stopped = KitUI.say( "import.partial" , { page: page - 1 } );
 					break;
 				}
-				const found = KitImportParse.amazonPage( reply.html , reply.url , true );
+				const found = KitImportParse.storePage( reply.html , reply.url , true );
 				const fresh = found.rows.filter( ( row ) => row.listId === "" || !had.has( row.listId ) );
 				fresh.forEach( ( row ) => had.add( row.listId ) );
 				rows.push( ...fresh );
 				next = fresh.length > 0 ? found.next : "";
+				if ( found.total > rows.length ) stopped = KitUI.say( "import.partial_count" , { count: rows.length , total: found.total } );
 				if ( next && page === this.pagesMax ) stopped = KitUI.say( "import.partial" , { page: page } );
 			}
 		} finally {
 			this.progress( "" );
 		}
 		this.accept( { rows: rows , meaning: "want" , quiet: true } );
-		// Amazon answers a list it will not show with an ordinary page.
-		if ( rows.length === 0 ) this.problem( I18n.get( "errors.amazon_not_found" ) );
+		// A store answers a list it will not show with an ordinary page.
+		if ( rows.length === 0 ) this.problem( I18n.get( "errors.store_not_found" ) );
 		else if ( stopped ) this.problem( stopped );
 	},
 
@@ -420,7 +421,7 @@ const Import = {
 		const notes = [ this.sorted() ? "" : already , row.badDate ? KitUI.say( "import.bad_date" , { value: row.badDate } ) : "" , row.notes ].filter( Boolean );
 		return Dom.el( "tr" , { children: [
 			KitUI.cell( [ tick ] ),
-			KitUI.cell( [ field( "text" , row.name , I18n.get( "import.table_name" ) , { maxlength: "160" } , ( value ) => { row.name = value.trim(); } ) ] , "import-name" ),
+			KitUI.cell( [ KitUI.withPicture( row , [ field( "text" , row.name , I18n.get( "import.table_name" ) , { maxlength: "160" } , ( value ) => { row.name = value.trim(); } ) ] ) ] , "import-name" ),
 			KitUI.cell( [ field( "number" , row.qty , I18n.get( "import.table_qty" ) , { min: "0" , max: "100000" , step: "any" } , ( value ) => { row.qty = Number( value ); } ) ] , "import-qty" ),
 			KitUI.cell( [ row.never
 				? Dom.el( "span" , { class: "text-body-secondary" , text: I18n.get( "items.no_date_needed" ) } )
@@ -441,7 +442,7 @@ const Import = {
 			if ( !merged.has( key ) ) merged.set( key , { rows: [] , item: { ...row.more , name: row.name.trim() , never_expires: row.never , lots: [] } } );
 			const { rows , item } = merged.get( key );
 			rows.push( row );
-			[ [ "category" , 60 ] , [ "unit" , 30 ] , [ "notes" , 1000 ] , [ "url" , 2000 ] , [ "asin" , 20 ] ].forEach( ( [ name , most ] ) => {
+			[ [ "category" , 60 ] , [ "unit" , 30 ] , [ "notes" , 1000 ] , [ "url" , 2000 ] , [ "asin" , 20 ] , [ "image" , 80 ] ].forEach( ( [ name , most ] ) => {
 				if ( !item[ name ] ) item[ name ] = row[ name ].slice( 0 , most );
 			} );
 			if ( item.price == null ) item.price = row.price;

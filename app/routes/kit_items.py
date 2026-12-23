@@ -152,6 +152,25 @@ def move_item( request: Request , body: MoveItem ) -> ItemReply:
 	return _item_reply( request , kit , body.item_id )
 
 
+class CopyItem( ItemPath , kw_only=True ):
+	to_kit_id: Annotated[ str , Meta( description="The kit to put the copy in. You need edit access to it." ) ]
+	with_stock: Annotated[ bool , Meta( description="Copy the quantities and dates too. false: the copy starts with none in stock." ) ] = False
+
+
+@route(
+	"POST /api/kits/{kit_id}/items/{item_id}/copy" , summary="Copy an item to another kit" , tag=TAG , status=201 , errors=( 403 , 404 , 409 ) ,
+	description="Put a copy of an item in another kit and leave the original where it is. The copy has its own id and an empty history. "
+	"To take the item out of this kit, use move." ,
+	mcp="kit_items_copy" ,
+)
+def copy_item( request: Request , body: CopyItem ) -> ItemReply:
+	with refusals():
+		allow( request , body.kit_id , kit_shares.VIEW )
+		allow( request , body.to_kit_id , kit_shares.EDIT )
+		kit , made = kits.copy_item( get_store( request ) , body.kit_id , body.item_id , body.to_kit_id , body.with_stock )
+	return _item_reply( request , kit , made )
+
+
 class UseItem( ItemPath , kw_only=True ):
 	qty: Quantity = 1.0
 

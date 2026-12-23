@@ -1,20 +1,22 @@
-"""Reads one page of a public Amazon list, for the Import screen. The browser
+"""Reads one page of a public Amazon or Walmart list, for the Import screen, and the
+picture of one product, for the rows (fetch_picture). The browser
 cannot (another site's page is closed to it), so the server fetches the page
 and the browser finds the items in it.
 
 The address comes from a person, so this is a request made from inside the
-network, and it is held to Amazon: https only, a host in HOSTS on every
+network, and it is held to those stores: https only, a host in HOSTS on every
 redirect, and never a private address. Each connection resolves its host,
 refuses anything not public, and connects to the address it checked, so a DNS
 answer that changes in between cannot slip through.
 
-Amazon may answer with a robot check or a sign-in page. That is its answer:
+A store may answer with a robot check or a sign-in page. That is its answer:
 it is reported as such, and nothing here tries to get past it.
 """
 from __future__ import annotations
 
 import http.client
 import ipaddress
+import re
 import socket
 import ssl
 import threading
@@ -25,19 +27,19 @@ import urllib.request
 from collections import deque
 from typing import Any
 
-# The stores, and Amazon's own short links to them.
+# Amazon's stores and its own short links to them, and Walmart.
 STORES = (
 	"amazon.com" , "amazon.ca" , "amazon.com.mx" , "amazon.com.br" , "amazon.co.uk" , "amazon.de" , "amazon.fr" , "amazon.it" ,
 	"amazon.es" , "amazon.nl" , "amazon.se" , "amazon.pl" , "amazon.com.be" , "amazon.ie" , "amazon.com.tr" , "amazon.ae" ,
 	"amazon.sa" , "amazon.eg" , "amazon.in" , "amazon.sg" , "amazon.com.au" , "amazon.co.jp" ,
 )
-HOSTS = frozenset( { f"{prefix}{store}" for store in STORES for prefix in ( "" , "www." , "smile." ) } | { "a.co" , "amzn.to" , "amzn.com" , "www.amzn.com" } )
+HOSTS = frozenset( { f"{prefix}{store}" for store in STORES for prefix in ( "" , "www." , "smile." ) } | { "a.co" , "amzn.to" , "amzn.com" , "www.amzn.com" , "walmart.com" , "www.walmart.com" } )
 
 MAX_BYTES = 4 * 1024 * 1024
 MAX_REDIRECTS = 4
 CONNECT_SECONDS = 10.0
 TOTAL_SECONDS = 25.0
-# One request a second to Amazon from the whole server, and no queue longer
+# One request a second to the stores from the whole server, and no queue longer
 # than this.
 GAP_SECONDS = 1.0
 WAIT_SECONDS = 15.0
@@ -51,23 +53,36 @@ HEADERS = {
 	"Accept-Language": "en-US,en;q=0.9" ,
 	"Accept-Encoding": "identity" ,
 }
-ROBOT_CHECK = ( "validatecaptcha" , "opfcaptcha" , "api-services-support@amazon.com" , "enter the characters you see below" , "continue shopping</button>" )
+ROBOT_CHECK = ( "validatecaptcha" , "opfcaptcha" , "api-services-support@amazon.com" , "enter the characters you see below" , "continue shopping</button>" , "<title>robot or human" )
+# Where a store sends someone it wants signed in.
+SIGN_IN_HOSTS = frozenset( { "identity.walmart.com" } )
 
 
-class AmazonError( Exception ):
+# Pictures come from the stores' image hosts, which are not paced like the pages.
+AMAZON_PICTURES = "https://m.media-amazon.com"
+WALMART_PICTURES = "https://i5.walmartimages.com"
+# How Walmart names a picture, where Amazon has a short id.
+WALMART_PICTURE = re.compile( r"[0-9a-f-]{36}\.[0-9a-f]{32}\.(jpeg|jpg|png|webp)" )
+PICTURE_SIZES = { "small": 160 , "large": 1000 }
+PICTURE_MAX_BYTES = 3 * 1024 * 1024
+# How each kind of picture starts. The type sent on is the one its bytes show.
+PICTURE_KINDS = ( ( b"\xff\xd8\xff" , "image/jpeg" ) , ( b"\x89PNG\r\n\x1a\n" , "image/png" ) , ( b"RIFF" , "image/webp" ) )
+
+
+class StoreError( Exception ):
 	"""Why there is no page. The message is an error code language.yaml
 	words."""
 
 
 def check_address( address: str ) -> str:
-	"""The address, or an AmazonError for one that is not Amazon's."""
+	"""The address, or an StoreError for one that is not a store's."""
 	try:
 		parts = urllib.parse.urlsplit( address.strip() )
 		port = parts.port
 	except ValueError:
-		raise AmazonError( "not_amazon" ) from None
+		raise StoreError( "not_a_store" ) from None
 	if parts.scheme != "https" or ( parts.hostname or "" ).lower() not in HOSTS or port not in ( None , 443 ) or parts.username or parts.password:
-		raise AmazonError( "not_amazon" )
+		raise StoreError( "not_a_store" )
 	# urllib sends the path as it stands, so nothing that could end the
 	# request line is let through.
 	path = urllib.parse.quote( parts.path or "/" , safe="/%:@!$&'()*+,;=~-._" )
@@ -82,7 +97,7 @@ def _public_address( host: str , port: int ) -> tuple[ int , str ]:
 		if isinstance( address , ipaddress.IPv6Address ) and address.ipv4_mapped is not None:
 			address = address.ipv4_mapped
 		if not address.is_global or address.is_multicast:
-			raise AmazonError( "not_amazon" )
+			raise StoreError( "not_a_store" )
 	if not infos:
 		raise OSError( "no address" )
 	return infos[ 0 ][ 0 ] , str( infos[ 0 ][ 4 ][ 0 ] )
@@ -116,6 +131,8 @@ class _Redirects( urllib.request.HTTPRedirectHandler ):
 	max_redirections = MAX_REDIRECTS
 
 	def redirect_request( self , req: Any , fp: Any , code: int , msg: str , headers: Any , newurl: str ) -> Any:
+		if urllib.parse.urlsplit( newurl ).hostname in SIGN_IN_HOSTS:
+			raise StoreError( "store_sign_in" )
 		return super().redirect_request( req , fp , code , msg , headers , check_address( newurl ) )
 
 
@@ -125,8 +142,14 @@ for _handler in ( _Handler() , _Redirects() , urllib.request.HTTPDefaultErrorHan
 	_OPENER.add_handler( _handler )
 
 
+# The same, and it follows no redirect: a picture's address is built here.
+_PICTURE_OPENER = urllib.request.OpenerDirector()
+for _handler in ( _Handler() , urllib.request.HTTPDefaultErrorHandler() , urllib.request.HTTPErrorProcessor() ):
+	_PICTURE_OPENER.add_handler( _handler )
+
+
 class _Pace:
-	"""A second between requests to Amazon, and so many per person."""
+	"""A second between requests to the stores, and so many per person."""
 
 	def __init__( self ) -> None:
 		self._lock = threading.Lock()
@@ -141,7 +164,7 @@ class _Pace:
 			mine = self._asked.setdefault( who , deque( maxlen=PAGES_PER_WINDOW ) )
 			due = max( self._next , now )
 			if ( len( mine ) == PAGES_PER_WINDOW and now - mine[ 0 ] < WINDOW_SECONDS ) or due - now > WAIT_SECONDS:
-				raise AmazonError( "amazon_wait" )
+				raise StoreError( "store_wait" )
 			mine.append( now )
 			self._next = due + GAP_SECONDS
 		time.sleep( max( due - now , 0 ) )
@@ -151,7 +174,7 @@ _PACE = _Pace()
 
 
 def fetch( address: str , who: str ) -> tuple[ str , str ]:
-	"""(the address it ended at, the page). An AmazonError when Amazon would
+	"""(the address it ended at, the page). A StoreError when the store would
 	not give it."""
 	request = urllib.request.Request( check_address( address ) , headers=HEADERS )
 	_PACE.wait( who )
@@ -163,18 +186,54 @@ def fetch( address: str , who: str ) -> tuple[ str , str ]:
 			while chunk := response.read1( 65536 ):
 				body += chunk
 				if len( body ) > MAX_BYTES:
-					raise AmazonError( "amazon_too_large" )
+					raise StoreError( "store_too_large" )
 				if time.monotonic() > deadline:
-					raise AmazonError( "amazon_unreachable" )
+					raise StoreError( "store_unreachable" )
 	except urllib.error.HTTPError as error:
 		error.close()
-		raise AmazonError( "amazon_not_found" if error.code in ( 404 , 410 ) else "amazon_refused" ) from None
+		raise StoreError( "store_not_found" if error.code in ( 404 , 410 ) else "store_refused" ) from None
 	except ( OSError , http.client.HTTPException , ValueError ):
-		raise AmazonError( "amazon_unreachable" ) from None
+		raise StoreError( "store_unreachable" ) from None
 	page = body.decode( "utf-8" , "replace" )
-	if urllib.parse.urlsplit( ended ).path.startswith( "/ap/" ):
-		raise AmazonError( "amazon_sign_in" )
+	path = urllib.parse.urlsplit( ended ).path
+	if path.startswith( ( "/ap/" , "/account/login" ) ):
+		raise StoreError( "store_sign_in" )
+	if path.startswith( "/blocked" ):
+		raise StoreError( "store_refused" )
 	head = page[ :200_000 ].lower()
 	if any( sign in head for sign in ROBOT_CHECK ):
-		raise AmazonError( "amazon_refused" )
+		raise StoreError( "store_refused" )
 	return ended , page
+
+
+def fetch_picture( image: str , asin: str , size: str ) -> tuple[ bytes , str ]:
+	"""(the picture, its type), by the store's id for the picture or, without
+	one, by Amazon's number for the product. A StoreError "no_picture" when there is
+	none: for a product number Amazon does not know, it answers a 1 pixel GIF."""
+	width = PICTURE_SIZES[ size ]
+	if WALMART_PICTURE.fullmatch( image ):
+		address = f"{WALMART_PICTURES}/asr/{image}?odnHeight={width}&odnWidth={width}&odnBg=FFFFFF"
+	elif image:
+		address = f"{AMAZON_PICTURES}/images/I/{urllib.parse.quote( image , safe='' )}._AC_SL{width}_.jpg"
+	else:
+		address = f"{AMAZON_PICTURES}/images/P/{urllib.parse.quote( asin.upper() , safe='' )}.01._SL{width}_.jpg"
+	request = urllib.request.Request( address , headers={ **HEADERS , "Accept": "image/jpeg,image/png" } )
+	deadline = time.monotonic() + TOTAL_SECONDS
+	try:
+		with _PICTURE_OPENER.open( request , timeout=CONNECT_SECONDS ) as response:
+			body = bytearray()
+			while chunk := response.read1( 65536 ):
+				body += chunk
+				if len( body ) > PICTURE_MAX_BYTES:
+					raise StoreError( "no_picture" )
+				if time.monotonic() > deadline:
+					raise StoreError( "store_unreachable" )
+	except urllib.error.HTTPError as error:
+		error.close()
+		raise StoreError( "no_picture" if error.code in ( 400 , 403 , 404 , 410 ) else "store_unreachable" ) from None
+	except ( OSError , http.client.HTTPException , ValueError ):
+		raise StoreError( "store_unreachable" ) from None
+	for start , kind in PICTURE_KINDS:
+		if body.startswith( start ):
+			return bytes( body ) , kind
+	raise StoreError( "no_picture" )

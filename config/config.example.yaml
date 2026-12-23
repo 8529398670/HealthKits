@@ -167,6 +167,7 @@ server:
 
   # One piece of an upload counts against this budget instead, out of the same
   # window. A piece is 768 KiB, so 1200 is about 900 MB a minute per address.
+  # The item pictures count here too.
   # [live]
   rate_limit_upload_max: 1200
 

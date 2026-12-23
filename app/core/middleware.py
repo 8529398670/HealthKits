@@ -250,6 +250,11 @@ def upload_chunk( method: str , normalised: str ) -> bool:
 	return method == "POST" and len( parts ) == 6 and parts[ 1:3 ] == [ "api" , "files" ] and parts[ 4 ] == "chunks"
 
 
+# A kit's rows each load a picture, so those share the uploads' budget: on the
+# general one a long list would use up what the page needs.
+PICTURE_PATH = "/api/item-picture"
+
+
 def normalise_path( path: str ) -> str:
 	"""A path as budget_for and the request log's skip list match it:
 	lowercased, without a trailing slash (see budget_for for why)."""
@@ -274,7 +279,7 @@ def budget_for( method: str , path: str ) -> str:
 	normalised = normalise_path( path )
 	if method == "POST" and normalised in SIGN_IN_PATHS:
 		return BUDGET_SIGN_IN
-	if upload_chunk( method , normalised ):
+	if upload_chunk( method , normalised ) or ( method == "GET" and normalised == PICTURE_PATH ):
 		return BUDGET_UPLOAD
 	if static_asset( method , normalised ):
 		return BUDGET_NONE

@@ -70,11 +70,55 @@ const KitUI = {
 
 	// Its name, and under it the kit it is in or what kind of thing it is.
 	nameCell( item , withKit ) {
-		return this.cell( [
+		return this.cell( [ this.withPicture( item , [
 			Dom.el( "div" , { class: "fw-semibold" , text: item.name } ),
 			withKit ? Dom.el( "div" , { class: "small" , children: [ this.kitLink( item ) ] } ) : this.small( item.category ),
 			withKit ? null : this.small( item.notes ),
-		] , "text-break" );
+		] ) ] , "text-break" );
+	},
+
+	// Where an item's picture is, or "" when nothing says which product it is.
+	// The server fetches it from the store (app/kits/stores.py).
+	pictureAddress( item , size ) {
+		const product = item.asin ? null : KitImportParse.product( item.url );
+		const asin = /^[A-Z0-9]{10}$/i.test( item.asin ) ? item.asin : product ? product.asin : "";
+		if ( !item.image && !asin ) return "";
+		return "/api/item-picture" + Api.query( { image: item.image || "" , asin: item.image ? "" : asin , size: size } );
+	},
+
+	// What is in a name cell, beside the item's picture. A press shows it larger.
+	// A table with no picture at all leaves no room for them (style.css).
+	withPicture( item , children ) {
+		const none = () => Dom.el( "span" , { class: "kit-picture-none" , attrs: { "aria-hidden": "true" } , children: [ Dom.el( "i" , { class: "bi bi-image" } ) ] } );
+		const address = this.pictureAddress( item , "small" );
+		let picture = none();
+		if ( address ) {
+			const image = Dom.el( "img" , { attrs: { alt: "" , width: "40" , height: "40" , loading: "lazy" , decoding: "async" } } );
+			picture = Dom.el( "button" , {
+				class: "kit-picture",
+				attrs: { type: "button" , "aria-label": this.say( "items.picture_label" , { name: item.name } ) },
+				children: [ image ],
+				on: { click: () => this.showPicture( item ) },
+			} );
+			image.addEventListener( "error" , () => picture.replaceWith( none() ) );
+			image.src = address;
+		}
+		return Dom.el( "div" , { class: "kit-name" , children: [ picture , Dom.el( "div" , { class: "kit-name-text" , children: children.filter( Boolean ) } ) ] } );
+	},
+
+	// The small one stands in until the large one is here, or for good if it
+	// does not come.
+	showPicture( item ) {
+		const element = Dom.get( "picture-modal" );
+		const image = Dom.get( "picture-modal-image" );
+		const large = new Image();
+		Dom.text( Dom.get( "picture-modal-title" ) , item.name );
+		image.alt = item.name;
+		image.src = this.pictureAddress( item , "small" );
+		image._wanted = large;
+		large.addEventListener( "load" , () => { if ( image._wanted === large ) image.src = large.src; } );
+		large.src = this.pictureAddress( item , "large" );
+		bootstrap.Modal.getOrCreateInstance( element ).show();
 	},
 
 	stockCell( item ) {
@@ -141,7 +185,10 @@ const KitUI = {
 	// The two that fit what is wrong with it stay in the row, the rest fold away.
 	actionsCell( item , refresh ) {
 		if ( !this.mayEdit( item ) ) {
-			return this.cell( [ Dom.rowActions( item.name , [ this.historyButton( item ) ] ) ] );
+			return this.cell( [ Dom.rowActions( item.name , [
+				this.historyButton( item ),
+				this.viewOnly() ? null : this.button( "items.copy_button" , () => this.copy( item , refresh ) ),
+			] ) ] );
 		}
 		const use = item.usable_qty > 0 ? this.button( "items.use_button" , () => this.stock( item , "use" , { qty: Math.min( 1 , item.usable_qty ) } , "undo.item_used" , refresh ) ) : null;
 		const discard = item.expired_qty > 0 ? this.button( "items.discard_button" , () => this.stock( item , "discard" , {} , "undo.item_discarded" , refresh ) , "danger" ) : null;
@@ -157,6 +204,7 @@ const KitUI = {
 			this.button( "items.count_button" , () => this.count( item , refresh ) ),
 			this.button( "items.edit_button" , () => this.edit( item , refresh ) ),
 			this.button( "items.move_button" , () => this.move( item , refresh ) ),
+			this.button( "items.copy_button" , () => this.copy( item , refresh ) ),
 			this.historyButton( item ),
 			this.button( "items.remove_button" , () => this.remove( item , refresh ) , "danger" ),
 		] ) ) ] );
@@ -352,23 +400,45 @@ const KitUI = {
 		Undo.record( { label: I18n.get( label ) , toast: true , undo: () => set( !added ) , redo: () => set( added ) } );
 	},
 
-	async move( item , refresh ) {
-		let kits;
+	// The other kits an item can go to, as options, or null after saying why
+	// there are none.
+	async otherKits( item , none ) {
 		try {
-			kits = ( await this.all( "/api/kits" , "kits" , {} ) ).filter( ( kit ) => kit.access !== "view" && kit.id !== item.kit_id );
+			const kits = ( await this.all( "/api/kits" , "kits" , {} ) ).filter( ( kit ) => kit.access !== "view" && kit.id !== item.kit_id );
+			if ( kits.length > 0 ) return kits.map( ( kit ) => ( { value: kit.id , label: kit.name } ) );
+			App.showError( I18n.get( none ) );
 		} catch ( error ) {
 			App.showError( Dom.worded( error ) );
-			return;
 		}
-		if ( kits.length === 0 ) {
-			App.showError( I18n.get( "items.move_none" ) );
-			return;
-		}
+		return null;
+	},
+
+	async copy( item , refresh ) {
+		const kits = await this.otherKits( item , "items.copy_none" );
+		if ( !kits ) return;
+		const done = await Dom.form( {
+			title: this.say( "items.copy_heading" , { name: item.name } ),
+			submit: I18n.get( "items.copy_button" ),
+			fields: [
+				{ name: "to" , label: I18n.get( "items.copy_label" ) , type: "select" , options: kits },
+				{ name: "with_stock" , label: I18n.get( "items.copy_stock" ) , type: "checkbox" },
+			],
+			save: async ( values ) => {
+				const made = ( await Api.post( this.path( item , "copy" ) , { to_kit_id: values.to , with_stock: values.with_stock } ) ).item;
+				this.recordPresence( { id: made.id , kit_id: values.to } , "undo.item_copied" , true , refresh );
+			},
+		} );
+		if ( done ) await refresh();
+	},
+
+	async move( item , refresh ) {
+		const kits = await this.otherKits( item , "items.move_none" );
+		if ( !kits ) return;
 		const send = ( from , to ) => Api.post( "/api/kits/" + from + "/items/" + item.id + "/move" , { to_kit_id: to } );
 		const done = await Dom.form( {
 			title: this.say( "items.move_heading" , { name: item.name } ),
 			submit: I18n.get( "items.move_button" ),
-			fields: [ { name: "to" , label: I18n.get( "items.move_label" ) , type: "select" , options: kits.map( ( kit ) => ( { value: kit.id , label: kit.name } ) ) } ],
+			fields: [ { name: "to" , label: I18n.get( "items.move_label" ) , type: "select" , options: kits } ],
 			save: async ( values ) => {
 				await send( item.kit_id , values.to );
 				Undo.record( {

@@ -4862,16 +4862,17 @@ The disk, and each instance's share
 
 | Method | Path | Summary | Who may call |
 |---|---|---|---|
-| POST | [`/api/import/amazon`](#post-apiimportamazon) | Fetch an Amazon list page | browser session or API key, anyone signed in |
+| POST | [`/api/import/page`](#post-apiimportpage) | Fetch a store's list page | browser session or API key, anyone signed in |
 | POST | [`/api/import/sort`](#post-apiimportsort) | Suggest kits for items | browser session or API key, anyone signed in |
+| GET | [`/api/item-picture`](#get-apiitem-picture) | Get an item's picture | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/import`](#post-apikitskit_idimport) | Add many items | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/import/{batch_id}/undo`](#post-apikitskit_idimportbatch_idundo) | Undo an import | browser session or API key, anyone signed in |
 
-### POST /api/import/amazon
+### POST /api/import/page
 
-Fetch an Amazon list page
+Fetch a store's list page
 
-One page of a public Amazon list, as Amazon sent it, for the Import screen to read. Only Amazon's own addresses. 409 when Amazon will not show it: a robot check, a private list, a sign-in page.
+One page of a public Amazon or Walmart list, as the store sent it, for the Import screen to read. Only those stores' own addresses. 409 when the store will not show it: a robot check, a private list, a sign-in page.
 
 |  |  |
 |---|---|
@@ -4929,6 +4930,30 @@ Which of the kits you can change each item belongs in, or a new kit to make for 
 | `items[].reason` | string | yes | one of `same_item`, `similar_item`, `kit_topic`, `new_kit`, `no_match` | same_item: the kit lists it already. similar_item: it lists something like it. kit_topic: the kit is for, or mostly holds, that kind of thing. new_kit: a known kind no kit fits. no_match: not a kind this app knows. |
 | `items[].sure` | boolean | yes |  | false: a weak match, or another kit fits about as well. Worth a look. |
 
+### GET /api/item-picture
+
+Get an item's picture
+
+The picture of a product, fetched from Amazon's or Walmart's image host, which so never sees who is looking. 404 when there is none. Counts against server.rate_limit_upload_max.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | None, HTTP only: it answers with the bytes of a picture, for the rows on the screen |
+| Errors | 400, 401, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `image` | query | string | no |  | An item's image. Tried first. |
+| `asin` | query | string | no |  | An item's asin, for one with no image. Amazon has a picture for many products by number, not all. |
+| `size` | query | string | no | one of `small`, `large`; default `small` | At most 160 or 1000 pixels a side. |
+
+**Reply 200**: The picture, a JPEG or PNG
+
+Text, as `image/*`.
+
 ### POST /api/kits/{kit_id}/import
 
 Add many items
@@ -4956,6 +4981,7 @@ Add up to 200 items at once, as one import that can be undone in one step. Leave
 | `items` | array of object | yes |  |  |
 | `items[].asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `items[].category` | string | no | at most 60 characters |  |
+| `items[].image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
 | `items[].lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
 | `items[].lots` | array of object | no |  | What is there now. Two boxes with different dates are two lots. |
 | `items[].lots[].expires_on` | string or null | no |  | The date printed on it, good through that day. null when it has none, or it is not known yet. |
@@ -5026,6 +5052,7 @@ Remove every item an import added that is still in the kit.
 | POST | [`/api/kits/{kit_id}/items`](#post-apikitskit_iditems) | Add an item | browser session or API key, anyone signed in |
 | GET | [`/api/kits/{kit_id}/items/{item_id}`](#get-apikitskit_iditemsitem_id) | Read an item | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/items/{item_id}`](#post-apikitskit_iditemsitem_id) | Change an item | browser session or API key, anyone signed in |
+| POST | [`/api/kits/{kit_id}/items/{item_id}/copy`](#post-apikitskit_iditemsitem_idcopy) | Copy an item to another kit | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/items/{item_id}/count`](#post-apikitskit_iditemsitem_idcount) | Correct an item's stock | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/items/{item_id}/delete`](#post-apikitskit_iditemsitem_iddelete) | Remove an item | browser session or API key, anyone signed in |
 | POST | [`/api/kits/{kit_id}/items/{item_id}/discard`](#post-apikitskit_iditemsitem_iddiscard) | Throw stock out | browser session or API key, anyone signed in |
@@ -5057,6 +5084,7 @@ Runs POST /api/kits/{kit_id}/items/{item_id} once per item: items holds each one
 | `items[].asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `items[].category` | string | no | at most 60 characters |  |
 | `items[].expect_rev` | integer or null | no |  | The rev you last saw. An item edited since is refused with 409. |
+| `items[].image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
 | `items[].item_id` | string | yes |  | The item's id, in that kit. |
 | `items[].kit_id` | string | yes |  | The kit's id. |
 | `items[].lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
@@ -5075,6 +5103,7 @@ Runs POST /api/kits/{kit_id}/items/{item_id} once per item: items holds each one
 | `shared.asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `shared.category` | string | no | at most 60 characters |  |
 | `shared.expect_rev` | integer or null | no |  | The rev you last saw. An item edited since is refused with 409. |
+| `shared.image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
 | `shared.lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
 | `shared.manual_rate` | [`UseRate`](#userate) or null | no |  | How fast it is used. null: learned from what was used. |
 | `shared.name` | string | no | 1 to 160 characters |  |
@@ -5351,6 +5380,7 @@ Add an item to a kit, with what is there now. Leave expires_on null rather than 
 | `asin` | string | no | at most 20 characters | Its Amazon product number. |
 | `category` | string | no | at most 60 characters |  |
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
 | `lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
 | `lots` | array of object | no |  | What is there now. Two boxes with different dates are two lots. |
 | `lots[].expires_on` | string or null | no |  | The date printed on it, good through that day. null when it has none, or it is not known yet. |
@@ -5431,6 +5461,7 @@ Change what an item is, when to reorder it or where to buy it. What is left out 
 | `category` | string | no | at most 60 characters |  |
 | `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
 | `expect_rev` | integer or null | no |  | The rev you last saw. An item edited since is refused with 409. |
+| `image` | string | no |  | The store's id for its picture, as in the picture's address: 71K8Q+pPgWL at Amazon, <36 characters>.<32 characters>.jpeg at Walmart. Empty: looked up by asin. |
 | `lead_days` | integer | no | 0 to 365 | Days from ordering to having it. |
 | `manual_rate` | [`UseRate`](#userate) or null | no |  | How fast it is used. null: learned from what was used. |
 | `name` | string | no | 1 to 160 characters |  |
@@ -5445,6 +5476,39 @@ Change what an item is, when to reorder it or where to buy it. What is left out 
 | `url` | string | no | at most 2000 characters | Where to buy it again. |
 
 **Reply 200**: Success
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `item` | [`KitItem`](#kititem) | yes |  |  |
+
+### POST /api/kits/{kit_id}/items/{item_id}/copy
+
+Copy an item to another kit
+
+Put a copy of an item in another kit and leave the original where it is. The copy has its own id and an empty history. To take the item out of this kit, use move.
+
+|  |  |
+|---|---|
+| Who may call | browser session or API key, anyone signed in |
+| MCP tool | [`kit_items_copy`](mcp.md#kit_items_copy) |
+| Errors | 400, 401, 403, 404, 409, 429, 503 |
+
+**Parameters**
+
+| Name | In | Type | Required | Limits | Description |
+|---|---|---|---|---|---|
+| `kit_id` | path | string | yes |  | The kit's id. |
+| `item_id` | path | string | yes |  | The item's id, in that kit. |
+
+**Request body**
+
+| Field | Type | Required | Limits | Description |
+|---|---|---|---|---|
+| `csrf_token` | string | no |  | From GET /api/me. Browser sessions only. |
+| `to_kit_id` | string | yes |  | The kit to put the copy in. You need edit access to it. |
+| `with_stock` | boolean | no |  | Copy the quantities and dates too. false: the copy starts with none in stock. |
+
+**Reply 201**: Success
 
 | Field | Type | Required | Limits | Description |
 |---|---|---|---|---|
@@ -6112,6 +6176,7 @@ A kit's items and stock without ids or history. The Import screen reads it back,
 | `items` | array of object | yes |  |  |
 | `items[].asin` | string | yes |  |  |
 | `items[].category` | string | yes |  |  |
+| `items[].image` | string | no |  |  |
 | `items[].lead_days` | integer | yes |  |  |
 | `items[].lots` | array of object | yes |  |  |
 | `items[].lots[].expires_on` | string or null | yes |  |  |
@@ -6461,6 +6526,7 @@ One of these:
 | `days_to_expiry` | integer or null | yes |  |  |
 | `expired_qty` | number | yes |  |  |
 | `id` | string | yes |  |  |
+| `image` | string | no |  | The store's id for its picture, for GET /api/item-picture. |
 | `lead_days` | integer | yes |  |  |
 | `lots` | array of object | yes |  | Soonest expiration first; no date last. |
 | `lots[].expires_on` | string or null | yes |  |  |
@@ -6502,6 +6568,7 @@ One of these:
 | `days_to_expiry` | integer or null | yes |  |  |
 | `expired_qty` | number | yes |  |  |
 | `id` | string | yes |  |  |
+| `image` | string | no |  | The store's id for its picture, for GET /api/item-picture. |
 | `kit_id` | string | yes |  |  |
 | `kit_name` | string | yes |  |  |
 | `lead_days` | integer | yes |  |  |
